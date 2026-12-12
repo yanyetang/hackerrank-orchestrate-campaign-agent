@@ -21,7 +21,7 @@ From the repository root:
 uv run --project code python code/main.py                     # 500 scored requests -> output.csv
 ```
 
-The submitted file came from the run `scored-haiku-v5` (`claude-haiku-5-5`, effort `medium`, 8 cases in parallel, about 20 minutes, about $2). A live run calls the API and is **not deterministic** (see below). To rebuild the exact submitted CSV from the packaged traces, with no API key:
+The submitted file came from the run `scored-haiku-v5` (`claude-haiku-5-5`, effort `medium`, 8 cases in parallel, about 20 minutes, about $2). In that run 5 cases ended `checker_failed` because Claude wrapped part of its plan in a malformed JSON string; after fixing the decoder (`normalize_plan`), those 5 cases were rerun with `--cases` and the CSV rebuilt from all 500 traces with `--replay`. All 500 final plans passed the checker. A live run calls the API and is **not deterministic** (see below). To rebuild the exact submitted CSV from the packaged traces, with no API key:
 
 ```bash
 uv run --project code python code/main.py --run-name scored-haiku-v5 --replay
