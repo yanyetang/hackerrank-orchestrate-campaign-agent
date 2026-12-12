@@ -26,15 +26,17 @@ AREAS = ("evidence", "reasoning", "decision")
 
 
 def combine(checks: dict, judged: dict | None) -> str:
-    """Overall verdict: automated checks gate; the judge can downgrade a pass to weak or fail."""
+    """Overall verdict. Automated checks gate; a judge "fail" downgrades a pass to weak.
+
+    A judge "weak" is advisory: in calibration the judge called many official worked plans weak for brevity.
+    """
     if checks["decision"]["verdict"] == "fail":
         return "fail"
-    grades = [checks[a]["verdict"] for a in AREAS]
-    if judged and "error" not in judged:
-        grades += [judged[a]["verdict"] for a in AREAS]
-    if "fail" in grades:
+    if any(checks[a]["verdict"] == "fail" for a in AREAS):
         return "weak"
-    return "weak" if "weak" in grades else "pass"
+    if judged and "error" not in judged and any(judged[a]["verdict"] == "fail" for a in AREAS):
+        return "weak"
+    return "pass"
 
 
 def case_section(case_id: str, trace: dict | None, checks: dict, judged: dict | None, verdict: str) -> str:
@@ -55,7 +57,7 @@ def case_section(case_id: str, trace: dict | None, checks: dict, judged: dict | 
     return "\n".join(lines + [""])
 
 
-async def judge_all(client, items, model: str, cache_dir: Path, concurrency: int) -> dict:
+async def judge_all(client, items, model: str, effort: str, cache_dir: Path, concurrency: int) -> dict:
     cache_dir.mkdir(parents=True, exist_ok=True)
     sem = asyncio.Semaphore(concurrency)
     out = {}
@@ -66,7 +68,7 @@ async def judge_all(client, items, model: str, cache_dir: Path, concurrency: int
             out[case_id] = json.loads(path.read_text())
             return
         async with sem:
-            out[case_id] = await judge_case(client, trace, ctx, checks, model)
+            out[case_id] = await judge_case(client, trace, ctx, checks, model, effort)
         path.write_text(json.dumps(out[case_id], ensure_ascii=False))
 
     await asyncio.gather(*(one(*i) for i in items))
@@ -79,6 +81,7 @@ def main() -> None:
     p.add_argument("--sample", action="store_true", help="the run used the sample requests")
     p.add_argument("--no-judge", action="store_true")
     p.add_argument("--judge-model", default="claude-haiku-5-5")
+    p.add_argument("--judge-effort", default="high", help="chosen by evaluation/calibrate.py")
     p.add_argument("--concurrency", type=int, default=8)
     p.add_argument("--out-dir", type=Path, default=CODE / "evaluation")
     args = p.parse_args()
@@ -97,7 +100,7 @@ def main() -> None:
         items = [(r["case_id"], traces[r["case_id"]], context(r), checks[r["case_id"]])
                  for r in requests if traces[r["case_id"]]]
         judged = asyncio.run(judge_all(anthropic.AsyncAnthropic(max_retries=6), items, args.judge_model,
-                                       trace_dir / "_judge", args.concurrency))
+                                       args.judge_effort, trace_dir / "_judge", args.concurrency))
 
     verdicts = {}
     for r in requests:
@@ -123,12 +126,15 @@ def main() -> None:
         "the record is pending); analyzed comparisons use recorded test and arm IDs; proposed tests state what's held "
         "fixed and a decision rule. *Decision*: the plan checker (budget reconciles, eligible scopes and campaign "
         "ads only, scope caps and ad limits, secondary limit met for funded pairs, citations visible at `as_of`).",
-        f"2. **LLM judge** (`{args.judge_model}`): reads the request, retrieved evidence, check notes and plan, and "
-        "grades the same three areas pass / weak / fail with a reason." if not args.no_judge else
+        f"2. **LLM judge** (`{args.judge_model}`, effort {args.judge_effort}): reads the request, retrieved evidence, "
+        "check notes and plan, and grades the same three areas pass / weak / fail with a reason. The judge was "
+        "calibrated on the 37 official worked plans first (see `judge_calibration.md`): with this model and rubric it "
+        "graded 35/37 of them without any fail, so a judge fail is a meaningful signal, while its 'weak' (often about "
+        "brevity) is shown as advice only." if not args.no_judge else
         "2. **LLM judge**: not run for this report.",
         "",
         "**Overall verdict**: FAIL if the decision check fails; WEAK if any other automated check fails or the judge "
-        "grades any area weak or fail; otherwise PASS.",
+        "grades any area fail; otherwise PASS.",
         "",
         "## Summary",
         "",

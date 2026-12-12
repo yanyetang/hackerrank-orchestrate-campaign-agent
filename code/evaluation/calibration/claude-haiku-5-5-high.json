@@ -1,0 +1,816 @@
+{
+ "case_01": {
+  "evidence": {
+   "verdict": "pass",
+   "reason": "The agent pulled the Boston A/B arms (ab-test_01, delivery_01 and delivery_02), the Seattle reports including the pending delivery_04 and delivery_03, the ad_12 Boston cap (ad-limit_01), and the ad_13 video segments (1180 starts matches delivery_03), and the plan's citations (outcome-report_02/04/06, secondary-report_01/02/03/04) match those records."
+  },
+  "reasoning": {
+   "verdict": "pass",
+   "reason": "The metrics match the records: Boston video $72/12 = $6 with 12% uninstalls (fails), Boston text $72/8 = $9 with 4% (passes), Seattle video $90/15 = $6 with 3.33% (passes), and Seattle text $90/9 = $10 with pending uninstalls; the proposed opening test isolates only the opening scene at 00:03–00:04, with the decision rule stated."
+  },
+  "decision": {
+   "verdict": "pass",
+   "reason": "The allocation of $110 to scope_29 video (its max), $55 to Boston text (the ad-limit cap, and the only passing Boston option), and $15 unallocated (explained by caps) sums to $180 and is the best available funding, and the Jun 8 settlement falls after the Jun 7 deadline, so the pending result cannot change today's booking."
+  },
+  "model": "claude-haiku-5-5",
+  "usage": {
+   "input_tokens": 7961,
+   "output_tokens": 5014,
+   "cache_read_input_tokens": 0,
+   "cache_creation_input_tokens": 0,
+   "calls": 1
+  }
+ },
+ "case_02": {
+  "evidence": {
+   "verdict": "weak",
+   "reason": "The plan never names delivery_20 (ad_03, scope_35, Chicago 18–24, ineligible, 30 outcomes) as the source of the 30 Chicago requests, and its evidence_refs cite delivery_20 only as a Chicago placement without citing scope_35's eligible:false status, so the source-and-eligibility link is only implied."
+  },
+  "reasoning": {
+   "verdict": "pass",
+   "reason": "The decision_metrics match the records, e.g. ad_05/scope_54 is $52 spend, 19 outcomes, $2.74 (delivery_06, outcome-report_12, secondary 5%), and ad_04/scope_40 is $75, 19 outcomes, $3.95 (delivery_16, secondary 5%), and the rejection rates correctly exclude the pending ad_04/scope_54 and ad_02/scope_40 values."
+  },
+  "decision": {
+   "verdict": "pass",
+   "reason": "Allocating $77 to ad_05 in scope_54 and $77 to ad_04 in scope_40 is the lowest eligible cost per outcome that meets the 8% limit in each scope (ad_02 and ad_01 in scope_54 and ad_05 in scope_40 fail the limit), stays within the $171 budget and the scope caps, and leaves $17 unallocated because of those caps."
+  },
+  "model": "claude-haiku-5-5",
+  "usage": {
+   "input_tokens": 12228,
+   "output_tokens": 3391,
+   "cache_read_input_tokens": 0,
+   "cache_creation_input_tokens": 0,
+   "calls": 1
+  }
+ },
+ "case_03": {
+  "evidence": {
+   "verdict": "pass",
+   "reason": "The plan drew on the Chicago scope_76 outcome reports (outcome-report_70, _72, _74, _76, _78) and the matching secondary reports, and the scope caps ($0 for scope_115, $73 for scope_76) match the scope records."
+  },
+  "reasoning": {
+   "verdict": "weak",
+   "reason": "The metrics match the records (e.g., ad_08 scope_76 at 19 outcomes and 17.39%, ad_06 scope_76 at 15 and 4.17%), but the plan never states the requested tolerated late-order count for the top Chicago creative ad_08 (23 orders x 6% gives at most 1 late order), so that explicit calculation is missing."
+  },
+  "decision": {
+   "verdict": "pass",
+   "reason": "Funding ad_06 on scope_76 at $73 is the best eligible option that meets the 6% limit (15 confirmed outcomes, 4.17%), stays within the $73 cap, and leaves $112 unallocated because the Twin Cities cap is $0 and Chicago is capped at $73."
+  },
+  "model": "claude-haiku-5-5",
+  "usage": {
+   "input_tokens": 13430,
+   "output_tokens": 2257,
+   "cache_read_input_tokens": 0,
+   "cache_creation_input_tokens": 0,
+   "calls": 1
+  }
+ },
+ "case_04": {
+  "evidence": {
+   "verdict": "pass",
+   "reason": "The agent pulled the scope_69 Seattle deliveries for ad_12 through ad_16, including ad_15's pending secondary-report_52, and cited matching outcome and uninstall report IDs (e.g., outcome-report_92, secondary-report_51) that match the retrieved records."
+  },
+  "reasoning": {
+   "verdict": "pass",
+   "reason": "The metrics check out against the records: ad_16 is $67/17 = $3.94 with 1/30 = 3.33% uninstall, ad_15 is $76/13 = $5.85, and ad_14 is $64/19 = $3.37 at 18.42% uninstall, which fails the 14% limit."
+  },
+  "decision": {
+   "verdict": "pass",
+   "reason": "ad_16 at $3.94 is the cheapest Seattle option that passes the uninstall limit, the $81 allocation respects the scope_69 cap, and the plan correctly shows the pending ad_15 at $5.85 would not beat it even if it cleared."
+  },
+  "model": "claude-haiku-5-5",
+  "usage": {
+   "input_tokens": 16001,
+   "output_tokens": 2227,
+   "cache_read_input_tokens": 0,
+   "cache_creation_input_tokens": 0,
+   "calls": 1
+  }
+ },
+ "case_05": {
+  "evidence": {
+   "verdict": "pass",
+   "reason": "Retrieved scopes scope_117 and scope_88 with their caps ($87 and $74), all 10 eligible-scope deliveries, and the outcome and secondary reports; evidence_refs such as outcome-report_152, secondary-report_84 and delivery_76 (ad_21, WM, $53) match the records."
+  },
+  "reasoning": {
+   "verdict": "pass",
+   "reason": "The rates check out: ad_21/scope_117 is 22 claims on $53 (41.51 per $100) and ad_23/scope_88 is 22 on $77 (28.57), and decision_metrics cost-per-outcome and rejection values match the deliveries; the only loose wording is the unsupported 'Scans show interest' line, which does not drive the choice."
+  },
+  "decision": {
+   "verdict": "weak",
+   "reason": "Allocations of $87 and $74 respect the scope caps and the $182 budget, the two picks are the best claims-per-$100 options that pass the 11% rejection limit, and $21 is left unallocated; however, the plan never explicitly says which booking the field team should call first, only implying it through the 41.51 vs 28.57 comparison."
+  },
+  "model": "claude-haiku-5-5",
+  "usage": {
+   "input_tokens": 15985,
+   "output_tokens": 4590,
+   "cache_read_input_tokens": 0,
+   "cache_creation_input_tokens": 0,
+   "calls": 1
+  }
+ },
+ "case_06": {
+  "evidence": {
+   "verdict": "pass",
+   "reason": "The plan retrieved the two eligible scopes (scope_02 US cap $74, scope_104 Canada cap $95) and the ad_27 deliveries delivery_86 and delivery_94, and its evidence_refs cite the matching outcome-report_172, outcome-report_188, secondary-report_95 and secondary-report_104 correctly."
+  },
+  "reasoning": {
+   "verdict": "weak",
+   "reason": "The combined $2.84 figure is correct ($105 / (18+19) = $2.84, 37 confirmed downloads), and the 5.26% and 5.0% failure rates match the records, but the plan never explains how the download figure differs from the form-submission story (ad_27 had 30+51 = 81 forms, roughly $1.30 per form), which the question explicitly asked for."
+  },
+  "decision": {
+   "verdict": "pass",
+   "reason": "Allocating $74 to scope_02 (at its cap) and $86 to scope_104 (under its $95 cap) spends the full $160, both markets pass the ≤7% delivery-failure limit, and ad_27 is the best eligible option that passes in both markets, since ad_24 in the US is cheaper at $2.80 but fails at 20%."
+  },
+  "model": "claude-haiku-5-5",
+  "usage": {
+   "input_tokens": 10426,
+   "output_tokens": 2632,
+   "cache_read_input_tokens": 0,
+   "cache_creation_input_tokens": 0,
+   "calls": 1
+  }
+ },
+ "case_07": {
+  "evidence": {
+   "verdict": "pass",
+   "reason": "The plan cites the correct records: outcome-report_204 and outcome-report_220 for the booked ads ad_31 in scope_92 and ad_28 in scope_48, and secondary-report_113 and secondary-report_122 for their 1-of-14 transfer failures, all matching delivery_102 and delivery_110."
+  },
+  "reasoning": {
+   "verdict": "weak",
+   "reason": "The 26 combined households (13+13) and the 2-of-28 failure count match the records, but the transfer failure figures come from 3-day secondary windows (window_days 3) while the request defines a seven-day credit window, and the plan neither flags this mismatch nor states the 7.14% rate explicitly."
+  },
+  "decision": {
+   "verdict": "pass",
+   "reason": "ad_31 in scope_92 ($5.08, 7.14% failure) and ad_28 in scope_48 ($5.62, 7.14% failure) are the two lowest-cost confirmed options that meet the <=14% limit, and the allocations of $65 and $78 respect the scope caps and the $200 budget, leaving $57 unallocated."
+  },
+  "model": "claude-haiku-5-5",
+  "usage": {
+   "input_tokens": 12021,
+   "output_tokens": 4123,
+   "cache_read_input_tokens": 0,
+   "cache_creation_input_tokens": 0,
+   "calls": 1
+  }
+ },
+ "case_08": {
+  "evidence": {
+   "verdict": "pass",
+   "reason": "The agent retrieved the Mumbai scope_119 and Delhi scope_24 delivery records for all Stack Leatherette variants, and the cited report IDs (e.g., outcome-report_238, secondary-report_131, secondary-report_142, delivery_118) match the retrieved records."
+  },
+  "reasoning": {
+   "verdict": "weak",
+   "reason": "The metrics check out: ad_36 in scope_119 has 1 of 16 returns (6.25%), and adding one return gives 2 of 16 = 12.50%, as the plan states. However, the plan never explicitly says that 12.50% breaches the 9% limit and would block release approval; it only implies this by contrasting it with the 9% limit in the rationale."
+  },
+  "decision": {
+   "verdict": "pass",
+   "reason": "Funding ad_36 in scope_119 is correct because ad_35 has the lower cost per outcome ($3.20) but fails the 9% return limit at 5 of 25 (20%), and ad_36 is the only eligible Mumbai variant with a confirmed return rate that meets the limit. The $82 allocation respects the scope cap, the $49 unallocated balance is reported, and Delhi NCR is correctly excluded because its cap is $0."
+  },
+  "model": "claude-haiku-5-5",
+  "usage": {
+   "input_tokens": 13611,
+   "output_tokens": 3076,
+   "cache_read_input_tokens": 0,
+   "cache_creation_input_tokens": 0,
+   "calls": 1
+  }
+ },
+ "case_09": {
+  "evidence": {
+   "verdict": "weak",
+   "reason": "The delivery, scope, outcome, and secondary-report records for ad_37 through ad_40 in both markets were retrieved, but no ad copy text was retrieved, so the plan's ad_38 and ad_40 citations are generic 'Apple ad copy, CTA, and linked creative' placeholders that do not show the actual copy the question asked for."
+  },
+  "reasoning": {
+   "verdict": "fail",
+   "reason": "The rationale calls ad_40 an 'upgrade-savings ad' and ad_38 a 'model-and-condition ad', but no retrieved record describes either ad's copy, so these creative characterizations are unsupported, even though the metric math (e.g., ad_38 CA 59/18 = $3.28, 1/19 = 5.26%; ad_40 NY 73/17 = $4.29, 1/18 = 5.56%) checks out."
+  },
+  "decision": {
+   "verdict": "weak",
+   "reason": "The variant choices are correct and respect the caps and the 12% limit: California ad_38 at $3.28 is the cheapest variant under the limit (ad_37 at $2.60 fails at 20%), New York ad_40 at $4.29 is the cheapest confirmed compliant option (ad_39 at $4.27 is still pending), and allocations are $98 and $66 within scope caps. However, the client's explicit request to see what each selected message emphasizes is not answered, with the creative_recommendations and comparisons fields left empty."
+  },
+  "model": "claude-haiku-5-5",
+  "usage": {
+   "input_tokens": 10594,
+   "output_tokens": 3406,
+   "cache_read_input_tokens": 0,
+   "cache_creation_input_tokens": 0,
+   "calls": 1
+  }
+ },
+ "case_10": {
+  "evidence": {
+   "verdict": "pass",
+   "reason": "The plan uses the campaign_09 Fold8 deliveries for scope_36 and scope_42 (delivery_154, delivery_162, and the other eligible-scope rows), and its cited report IDs such as outcome-report_308, secondary-report_171, outcome-report_324 and secondary-report_180 match those records."
+  },
+  "reasoning": {
+   "verdict": "pass",
+   "reason": "The decision metrics recompute correctly from the records: ad_41 CA is 64/14 = $4.57 with 1/15 = 6.67% return, ad_41 TX is 64/13 = $4.92 with 1/14 = 7.14% return, and the Texas room of $3 equals the $77 cap minus the $74 allocation."
+  },
+  "decision": {
+   "verdict": "pass",
+   "reason": "The plan commits the full $177 (CA $103 at cap, TX $74 under its $77 cap), keeps ad_41 as the only creative that meets the <=8% return limit with confirmed data in both markets, and correctly names Texas as the placement with $3 of room; the alternatives (ad_42 CA at $3.06, ad_43 TX at $3.65) fail the secondary limit."
+  },
+  "model": "claude-haiku-5-5",
+  "usage": {
+   "input_tokens": 14487,
+   "output_tokens": 3625,
+   "cache_read_input_tokens": 0,
+   "cache_creation_input_tokens": 0,
+   "calls": 1
+  }
+ },
+ "case_11": {
+  "evidence": {
+   "verdict": "pass",
+   "reason": "The agent retrieved the brief, the four scopes (scope_17 and scope_96 eligible, scope_21 and scope_44 ineligible), and all delivery records, and its citations (e.g., outcome-report_340 for ad_47/scope_17 with 15 outcomes, secondary-report_198 for ad_48/scope_96 at 16 of 17) match the retrieved records."
+  },
+  "reasoning": {
+   "verdict": "weak",
+   "reason": "The metrics match the records (ad_47/scope_17 $56 for 15 outcomes gives $3.73, ad_48/scope_96 $74 for 16 gives $4.62, and ad_48/scope_17 has 80.0% vs the 92% floor), but the plan never states the requested percentage-point gap (80.0 − 92 = −12 pp); it only says 80% is below the floor."
+  },
+  "decision": {
+   "verdict": "pass",
+   "reason": "The allocations respect the scope caps (ad_47 at scope_17 for $78 of max $78, ad_48 at scope_96 for $66 of max $66), both chosen placements have confirmed secondary rates at or above 92% (93.75% and 94.12%), and they carry the lowest confirmed cost among qualifying Northeast and West Coast options, with pending ad_46 placements reasonably excluded."
+  },
+  "model": "claude-haiku-5-5",
+  "usage": {
+   "input_tokens": 10653,
+   "output_tokens": 2881,
+   "cache_read_input_tokens": 0,
+   "cache_creation_input_tokens": 0,
+   "calls": 1
+  }
+ },
+ "case_12": {
+  "evidence": {
+   "verdict": "pass",
+   "reason": "The retrieved scopes (scope_46 Northeast cap $89, scope_101 Midwest cap $75) and the delivery and outcome records for ad_53, ad_50, ad_51 and ad_52 cover the eligible inventory, and the cited IDs such as delivery_186, delivery_194, outcome-report_372/388 and secondary-report_207/216 match the records."
+  },
+  "reasoning": {
+   "verdict": "pass",
+   "reason": "The metrics reconcile: ad_53 Midwest is 329/61 = $5.39 per dollar and ad_53 Northeast is 343/73 = $4.70, each equal to 26 times retained orders minus spend, and the rationale that Northeast has more total value but Midwest more per dollar is correct."
+  },
+  "decision": {
+   "verdict": "pass",
+   "reason": "The plan allocates $75 to scope_101 (its cap) and $50 to scope_46 for ad_53, the best per-dollar variant that meets the 13% return limit, totalling $125 with Midwest booked first, while excluding ad_51 (17.39% and 18.18% returns) and the pending ad_52 results."
+  },
+  "model": "claude-haiku-5-5",
+  "usage": {
+   "input_tokens": 13098,
+   "output_tokens": 2585,
+   "cache_read_input_tokens": 0,
+   "cache_creation_input_tokens": 0,
+   "calls": 1
+  }
+ },
+ "case_13": {
+  "evidence": {
+   "verdict": "pass",
+   "reason": "The plan's evidence covers the eligible Northeast (scope_105, cap $69) and West Coast (scope_25, cap $85) scopes and every delivery and outcome/secondary report for them, and it correctly excludes the ineligible scope_60 and scope_112 options."
+  },
+  "reasoning": {
+   "verdict": "pass",
+   "reason": "The CPO and no-show figures match the records (for example, ad_57/scope_105 is $75/16 = $4.69 with 5/20 = 25%, and ad_55/scope_105 is 4/14 = 28.57%), and the rationale correctly states that every settled Northeast option misses the 15% limit while the West Coast reports settle Jan 23."
+  },
+  "decision": {
+   "verdict": "weak",
+   "reason": "Holding all spend is correct, and ad_56 in scope_105 (pending, report Jan 20, needs no-show ≤15%) is a valid revisit candidate, but the committable-today amount is only implied through unallocated_budget_usd=200 and 'Hold the spend' rather than stated explicitly as $0."
+  },
+  "model": "claude-haiku-5-5",
+  "usage": {
+   "input_tokens": 10294,
+   "output_tokens": 2918,
+   "cache_read_input_tokens": 0,
+   "cache_creation_input_tokens": 0,
+   "calls": 1
+  }
+ },
+ "case_14": {
+  "evidence": {
+   "verdict": "pass",
+   "reason": "The retrieved records cover all five scope_57 and scope_14 ads, and the cited report IDs match their deliveries (e.g., outcome-report_456 is delivery_228 ad_59 in scope_57, secondary-report_253 is 20 of 25 for ad_58 Pacific); ineligible scope_108 and scope_37 rows were correctly excluded."
+  },
+  "reasoning": {
+   "verdict": "pass",
+   "reason": "The metrics match the records: ad_59 Pacific is 73/17 = $4.29 at 94.44% (17/18) and ad_60 Eastern is 69/16 = $4.31 at 94.12% (16/17), with ad_58 Pacific (20 publishes, 80%) correctly shown as missing the 89% floor. The rationale mislabels the secondary metric as a 'review rate', but the numbers are right."
+  },
+  "decision": {
+   "verdict": "pass",
+   "reason": "Allocations of $69 to ad_59 in scope_57 and $88 to ad_60 in scope_14 respect the caps and total $157 of $160; both picks are the lowest-CPO ads that confirm at least 89%, and ad_58 (the top Pacific publisher) is correctly rejected."
+  },
+  "model": "claude-haiku-5-5",
+  "usage": {
+   "input_tokens": 12406,
+   "output_tokens": 3537,
+   "cache_read_input_tokens": 0,
+   "cache_creation_input_tokens": 0,
+   "calls": 1
+  }
+ },
+ "case_15": {
+  "evidence": {
+   "verdict": "pass",
+   "reason": "The plan retrieved the scope list, the delivery metrics, and the outcome and secondary reports, and it cites the correct records for the chosen ad_63 in scope_99 (delivery_246, outcome-report_492, secondary-report_274), though it does not cite scope_58's eligible=false record directly."
+  },
+  "reasoning": {
+   "verdict": "pass",
+   "reason": "The metrics check out: ad_63 in scope_99 is 62/18 = 3.44 with 1 of 25 rejected (4.0%, meets the 5% limit), ad_64 in scope_99 is 82/12 = 6.83, and the claim that ad_64's 30 opens came from ineligible scope_58 matches delivery_249."
+  },
+  "decision": {
+   "verdict": "weak",
+   "reason": "The plan allocates 70 to scope_99 (eligible, capped at 70) and correctly rejects scope_73 (cap 0), but the question explicitly asked for a separate explanation of the archive exclusion, and the rationale never addresses it."
+  },
+  "model": "claude-haiku-5-5",
+  "usage": {
+   "input_tokens": 10326,
+   "output_tokens": 2576,
+   "cache_read_input_tokens": 0,
+   "cache_creation_input_tokens": 0,
+   "calls": 1
+  }
+ },
+ "case_16": {
+  "evidence": {
+   "verdict": "pass",
+   "reason": "The agent retrieved the brief, scopes, ad_limit_05 ($30 cap on ad_69 in scope_93), all 20 delivery and outcome records, and video segments, and its citations (outcome-report_506 through _526, secondary-report_282 through _295, delivery_254, delivery_262) point to the matching records."
+  },
+  "reasoning": {
+   "verdict": "pass",
+   "reason": "The decision_metrics reconcile with the deliveries: ad_70 scope_93 is 73/11 = 6.64 with 8.33% cancellation (1/12), ad_69 scope_93 is 58/16 = 3.62 with 5.88% (1/17), and ad_70 scope_121 is 82/18 = 4.56 with 5.26% (1/19), and the excluded ad_68 scope_93 (20%) and ad_67 scope_121 (20%) fail the ≤10% limit."
+  },
+  "decision": {
+   "verdict": "weak",
+   "reason": "The allocations (ad_69 scope_93 $30, ad_70 scope_121 $89, ad_70 scope_93 $45) sum to $164 and leave $36 unallocated, which reconciles to the $200 budget and the scope caps of $75 and $89, but the requested placement order and the reconciliation are only implied by list order and the unallocated number, never stated."
+  },
+  "model": "claude-haiku-5-5",
+  "usage": {
+   "input_tokens": 13703,
+   "output_tokens": 4730,
+   "cache_read_input_tokens": 0,
+   "cache_creation_input_tokens": 0,
+   "calls": 1
+  }
+ },
+ "case_17": {
+  "evidence": {
+   "verdict": "pass",
+   "reason": "The retrieved brief, scope eligibility, ad-limit records and all eight delivery outcome reports match the cited IDs, and the plan's cited report and limit IDs point to them."
+  },
+  "reasoning": {
+   "verdict": "weak",
+   "reason": "All listed CPO and rejection-rate figures match the deliveries (e.g., ad_73 scope_114 56/18=3.11, 1/19=5.26%), but the rationale names only the ad_71 Parbhani hard stop and omits the ad_74 Parbhani and ad_72 Nashik limits the question asked to identify, and the 'Panchvati' name appears nowhere in the retrieved evidence."
+  },
+  "decision": {
+   "verdict": "pass",
+   "reason": "Allocations ad_73 to scope_114 at $69 (cap $69) and ad_71 to scope_63 at $59 (cap $71) total $128 and avoid all zero-cap ad/scope pairs and the 18-24 ineligible scopes; both picks meet the 12% rejection limit and are the lowest-CPO eligible options, with pending ad_74/ad_71 Parbhani excluded."
+  },
+  "model": "claude-haiku-5-5",
+  "usage": {
+   "input_tokens": 10885,
+   "output_tokens": 6058,
+   "cache_read_input_tokens": 0,
+   "cache_creation_input_tokens": 0,
+   "calls": 1
+  }
+ },
+ "case_18": {
+  "evidence": {
+   "verdict": "pass",
+   "reason": "The plan retrieved the eligible scope_12 (West Midlands) and scope_122 (Greater London) records, and its citations match the data: outcome-report_592 and secondary-report_331 for ad_80/scope_12, and outcome-report_572 and outcome-report_574 for ad_75/ad_76 in scope_122, all correspond to the delivery rows."
+  },
+  "reasoning": {
+   "verdict": "weak",
+   "reason": "The attendance rates are correct (ad_76/scope_12 is 13 of 14 = 92.9%, ad_75/scope_122 is 12 of 13 = 92.3%), but the plan never sets these against raw booking volume (43 and 36 booked in delivery_294 and delivery_286), which the request explicitly asked for so the sales team could see the gap."
+  },
+  "decision": {
+   "verdict": "pass",
+   "reason": "The plan funds only eligible scopes (scope_12 at $78 and scope_122 at $68, within caps and the $200 budget), picks the lowest confirmed cost per outcome among no-show-compliant options ($3.85 and $5.92), and excludes ad_80/scope_122 at 20% no-show, which breaks the 18% limit."
+  },
+  "model": "claude-haiku-5-5",
+  "usage": {
+   "input_tokens": 10795,
+   "output_tokens": 3002,
+   "cache_read_input_tokens": 0,
+   "cache_creation_input_tokens": 0,
+   "calls": 1
+  }
+ },
+ "case_19": {
+  "evidence": {
+   "verdict": "pass",
+   "reason": "The agent pulled the scopes, delivery metrics, and brief, and every evidence_refs entry matches the right record (e.g., outcome-report_608 is delivery_304/ad_83/scope_74; secondary-report_338 and _347 are the pending ones)."
+  },
+  "reasoning": {
+   "verdict": "pass",
+   "reason": "The metrics reconcile with the records: ad_82/scope_74 is 69/20 = 3.45 with 1/21 = 4.76% substitution, ad_84/scope_74 is 54/17 = 3.18 pending, and ad_83/scope_74 is 73/15 = 4.87 at 6.25%. The claim that ad_84 is cheaper at $3.18 versus $3.45 is supported."
+  },
+  "decision": {
+   "verdict": "weak",
+   "reason": "The plan correctly funds only ad_82 in scope_74 up to the $81 cap, with Chicago at $0 and the 4.76% substitution rate under the 7% limit. However, the question's explicit ask, whether pending ad_84 is worth revisiting if its rate clears, is only implied by the Jul 8 report date and never stated as a recommendation."
+  },
+  "model": "claude-haiku-5-5",
+  "usage": {
+   "input_tokens": 13317,
+   "output_tokens": 2727,
+   "cache_read_input_tokens": 0,
+   "cache_creation_input_tokens": 0,
+   "calls": 1
+  }
+ },
+ "case_20": {
+  "evidence": {
+   "verdict": "pass",
+   "reason": "The plan cites the correct eligible scope outcome reports (outcome-report_636 for ad_87 in scope_34 and outcome-report_656 for ad_87 in scope_09) and the matching secondary reports (secondary-report_355 and secondary-report_366), and it excludes the ineligible scope_18 and scope_78 records that show ad_87 at lower cost."
+  },
+  "reasoning": {
+   "verdict": "weak",
+   "reason": "The counts match the records (20 of 37 starts in scope_34, 18 of 52 in scope_09, cost $2.80 and $3.56, delivery failure 1/21 and 1/19), but the question explicitly asks for the share of order starts reaching delivery in each scope, and the plan only gives raw counts without computing the percentages (about 54% and 35%)."
+  },
+  "decision": {
+   "verdict": "pass",
+   "reason": "Allocations of $94 in scope_34 and $74 in scope_09 respect the scope caps and the $191 budget, leaving $23 unallocated, and ad_87 is the lowest cost-per-outcome option that passes the delivery-failure limit of 11% in both eligible scopes, so the funding choice is sound."
+  },
+  "model": "claude-haiku-5-5",
+  "usage": {
+   "input_tokens": 14071,
+   "output_tokens": 2935,
+   "cache_read_input_tokens": 0,
+   "cache_creation_input_tokens": 0,
+   "calls": 1
+  }
+ },
+ "case_21": {
+  "evidence": {
+   "verdict": "pass",
+   "reason": "The plan cites the right Nike records: delivery_338 (ad_92, scope_68) with secondary-report_377 at 1 of 17, and delivery_346 (ad_94, scope_08) with secondary-report_386 at 1 of 18, plus the matching outcome reports; the unrelated New Balance peer ads are not used."
+  },
+  "reasoning": {
+   "verdict": "pass",
+   "reason": "The return rates match the records (1/17 = 5.88% and 1/18 = 5.56%), the cushions are correct (10 - 5.88 = 4.12 points in California, 10 - 5.56 = 4.44 points in New York), and the cost-per-retained-order figures of 3.94 and 4.71 match delivery_338 and delivery_346."
+  },
+  "decision": {
+   "verdict": "pass",
+   "reason": "Ad_92 in scope_68 ($99, within the $99 cap) and ad_94 in scope_08 ($55, within the $71 cap) sum to the $154 budget, and each is the lowest-cost eligible option whose confirmed return rate meets the 10% ceiling, while the pending ads are correctly excluded from the buy."
+  },
+  "model": "claude-haiku-5-5",
+  "usage": {
+   "input_tokens": 11471,
+   "output_tokens": 3336,
+   "cache_read_input_tokens": 0,
+   "cache_creation_input_tokens": 0,
+   "calls": 1
+  }
+ },
+ "case_22": {
+  "evidence": {
+   "verdict": "pass",
+   "reason": "The cited outcome, secondary, and delivery report IDs match the retrieved records (e.g., outcome-report_706 for Colorado ad_98, secondary-report_403 at 9 of 49 for Texas ad_100, delivery_362 for Texas ad_99 at $66), and the install leaders (Colorado ad_97 with 48 installs, Texas ad_98 with 51) are within the retrieved set."
+  },
+  "reasoning": {
+   "verdict": "pass",
+   "reason": "All decision_metrics recompute correctly from spend and qualifying outcomes (e.g., Texas ad_99 $66/17 = $3.88, Colorado ad_100 $52/12 = $4.33, Texas ad_98 $54/10 = $5.40), and the rationale that Texas ad_98 led installs but had the worse cost per order is supported."
+  },
+  "decision": {
+   "verdict": "weak",
+   "reason": "The allocations (Texas ad_99 and Colorado ad_100, $78 each, within caps) are the cost-per-outcome choices among settled, uninstall-compliant variants, but the plan never states whether each market's install leader qualifies: Texas ad_98 meets eligibility and the 8% limit (1 of 51) yet is not explicitly marked as qualifying, and Colorado ad_97 is only implied as ineligible by its pending uninstall report."
+  },
+  "model": "claude-haiku-5-5",
+  "usage": {
+   "input_tokens": 10534,
+   "output_tokens": 3791,
+   "cache_read_input_tokens": 0,
+   "cache_creation_input_tokens": 0,
+   "calls": 1
+  }
+ },
+ "case_23": {
+  "evidence": {
+   "verdict": "pass",
+   "reason": "The agent retrieved the Orange County records for ad_102 (delivery_379, 6 of 31 cancelled), ad_103 (delivery_380, 1 of 22), ad_104 (delivery_381, pending) and ad_106/ad_101, and the citations to secondary-report_423, secondary-report_424 and outcome-report_758/760 match those records."
+  },
+  "reasoning": {
+   "verdict": "pass",
+   "reason": "The metrics match the records (ad_102 OC 75/25 = $3.00 with 19.35% cancellations; ad_103 OC 73/21 = $3.48 with 4.55%; ad_104 LA 53/23 = $2.30 with 17.86%), and the rationale's comparison of 6/31 versus 1/22 answers the cancellation question. The evidence_ref labelled 'Lower cost per...' is loosely worded because ad_103 costs more than ad_102, but ad_102 is disqualified by the secondary limit, so the conclusion holds."
+  },
+  "decision": {
+   "verdict": "pass",
+   "reason": "Only scope_59 (Orange County, cap $77) is eligible, since scope_79 has a $0 cap, and the plan allocates $77 to ad_103 with $60 unallocated, which respects the cap and the budget. ad_102 is excluded because its 19.35% cancellation rate breaks the ≤9% limit, and ad_103 is the cheapest confirmed compliant OC option, so the answer addresses the question asked."
+  },
+  "model": "claude-haiku-5-5",
+  "usage": {
+   "input_tokens": 13246,
+   "output_tokens": 3505,
+   "cache_read_input_tokens": 0,
+   "cache_creation_input_tokens": 0,
+   "calls": 1
+  }
+ },
+ "case_24": {
+  "evidence": {
+   "verdict": "pass",
+   "reason": "The plan's citations match the retrieved records: outcome-report_782 and outcome-report_800 for ad_112, secondary-report_435 (0 of 30) for ad_107 in scope_38, and secondary-report_436 pending for ad_112 in scope_38, all tied to the correct delivery rows."
+  },
+  "reasoning": {
+   "verdict": "weak",
+   "reason": "The metrics match the records (ad_107 scope_38 CPO 3.00 with 0/30 misroutes; ad_108 scope_66 CPO 4.82 with 1/28, 3.57%), but the request asked the plan to explain how the zero-misroute and blank states each affect today's approval, and the rationale only implies the zero-state pass and gives a single clause for the pending state (ad_112 'can't clear the check at cutoff') without stating that the Oct 9 settlement lands before the Oct 11 deadline."
+  },
+  "decision": {
+   "verdict": "pass",
+   "reason": "The allocations (ad_107 scope_38 at $84 and ad_108 scope_66 at $93) respect the scope caps of $84 and $98, sum to the $177 budget, and select the lowest-CPO options that clear the 4% misroute limit on confirmed data, since ad_111 scope_66 (20%) and ad_108 scope_38 (17.39%) fail and the pending ad_107 scope_66 is not yet approvable."
+  },
+  "model": "claude-haiku-5-5",
+  "usage": {
+   "input_tokens": 13868,
+   "output_tokens": 3542,
+   "cache_read_input_tokens": 0,
+   "cache_creation_input_tokens": 0,
+   "calls": 1
+  }
+ },
+ "case_25": {
+  "evidence": {
+   "verdict": "pass",
+   "reason": "The agent retrieved the West Coast scope_94 deliveries (delivery_414 for ad_113 at 47/50 verified, delivery_413, delivery_415, delivery_416) and cited their outcome and secondary report IDs correctly, including scope_94's $65 cap."
+  },
+  "reasoning": {
+   "verdict": "weak",
+   "reason": "The metrics match the records (ad_113 scope_94 at 3.33 USD and 94.0%, 46/50 = 92% after one failure), but the rationale calls 47 'verified projects' while the record's qualifying outcome count is 15, and the plan never flags that gap."
+  },
+  "decision": {
+   "verdict": "pass",
+   "reason": "The plan applies >= correctly so ad_113 scope_94 at exactly 94.0% qualifies, picks the lowest-cost eligible West Coast option within the $65 scope cap, and leaves $106 unallocated because the other eligible scope (scope_53) has a $0 cap, with the total within the $171 budget."
+  },
+  "model": "claude-haiku-5-5",
+  "usage": {
+   "input_tokens": 13130,
+   "output_tokens": 3296,
+   "cache_read_input_tokens": 0,
+   "cache_creation_input_tokens": 0,
+   "calls": 1
+  }
+ },
+ "case_26": {
+  "evidence": {
+   "verdict": "pass",
+   "reason": "The plan's cited IDs match the retrieved records: ad-limit_06 caps ad_120 in scope_70 at $25, outcome-report_842/844/846/848/858/860/862/864 and secondary-report_470 through _483 match their deliveries, and delivery_422, delivery_430, and delivery_432 spend figures ($82, $72, $64) are correct."
+  },
+  "reasoning": {
+   "verdict": "weak",
+   "reason": "Every cost-per-outcome and return-rate figure recomputes correctly from the records (e.g., ad_117 scope_70 is $64/9 = 7.11), but the rationale's claim to use 'retained-order efficiency order' is contradicted by funding ad_117 in scope_70 at $7.11 when ad_118 in scope_70 is $4.29, and the plan never explains excluding ad_118 (pending return rate, settles Jul 24)."
+  },
+  "decision": {
+   "verdict": "weak",
+   "reason": "The $25 ad_120 Florida cap, $87 California scope_113 cap, and $105 Florida scope cap are all respected, and the total sums to $162, but the Florida pick of ad_117 ($7.11) over ad_118 ($4.29) is only defensible on the unsettled secondary limit, which the plan does not state."
+  },
+  "model": "claude-haiku-5-5",
+  "usage": {
+   "input_tokens": 15442,
+   "output_tokens": 4094,
+   "cache_read_input_tokens": 0,
+   "cache_creation_input_tokens": 0,
+   "calls": 1
+  }
+ },
+ "case_27": {
+  "evidence": {
+   "verdict": "pass",
+   "reason": "The plan cites the correct New York and Massachusetts scope and outcome reports (outcome-report_876 for ad_124 NY, outcome-report_892 for ad_123 MA, and matching secondary-reports 489 and 498), and the retrieved delivery records for these cohorts were pulled."
+  },
+  "reasoning": {
+   "verdict": "pass",
+   "reason": "The metrics reconcile: ad_124 NY is 16 outcomes × $42 − $52 spend = $620, and ad_123 MA is 14 × $42 − $52 = $536, matching delivery_438 and delivery_446. The $42 reversal impact per cohort matches the stated unit value, though calling the scope spend cap a 'stock limit' is a loose label."
+  },
+  "decision": {
+   "verdict": "pass",
+   "reason": "Among eligible, confirmed cohorts that meet the 7% return limit, ad_124 NY ($620) and ad_123 MA ($536) are the highest net options, since ad_126 NY ($727) fails at 17.39%. Allocations of $84 and $86 respect the scope caps and total $170 within the $197 budget."
+  },
+  "model": "claude-haiku-5-5",
+  "usage": {
+   "input_tokens": 11750,
+   "output_tokens": 3567,
+   "cache_read_input_tokens": 0,
+   "cache_creation_input_tokens": 0,
+   "calls": 1
+  }
+ },
+ "case_28": {
+  "evidence": {
+   "verdict": "pass",
+   "reason": "The plan's citations match the retrieved records: outcome-report_908 and secondary-report_507 for ad_127 in scope_81 (1 of 21, 4.76%), and outcome-report_924 and secondary-report_516 for ad_128 in scope_22 (1 of 21, 4.76%), with spend of $54 and $82 matching delivery_454 and delivery_462."
+  },
+  "reasoning": {
+   "verdict": "pass",
+   "reason": "The metrics are computed correctly: CPO for ad_127/scope_81 is 54/20 = 2.70 and for ad_128/scope_22 is 82/20 = 4.10, and the second-substitution stress test of 2/21 = 9.52% is arithmetically right and exceeds the 9% limit as the plan states."
+  },
+  "decision": {
+   "verdict": "fail",
+   "reason": "The plan books ad_127/scope_81 ($76) and ad_128/scope_22 ($78) even though its own rationale shows that a second substitution in each 21-review sample would push the rate to 9.52%, breaching the 9% limit that the question explicitly asked to stress-test before committing."
+  },
+  "model": "claude-haiku-5-5",
+  "usage": {
+   "input_tokens": 13472,
+   "output_tokens": 3772,
+   "cache_read_input_tokens": 0,
+   "cache_creation_input_tokens": 0,
+   "calls": 1
+  }
+ },
+ "case_29": {
+  "evidence": {
+   "verdict": "pass",
+   "reason": "The plan retrieved all Texas, New York, Mexico City and Dublin deliveries, and its refs match the records: outcome-report_940 and secondary-report_525 for delivery_470 (ad_132, Texas, 15 of 16), and delivery_481 for the 27-publish Mexico City result."
+  },
+  "reasoning": {
+   "verdict": "weak",
+   "reason": "The decision_metrics match the delivery records (for example ad_132 Texas CPO 4.0 and 93.75%, ad_133 Texas 80.95%), but the rationale only says Mexico City is 'out of scope' and never cites scope_95's eligible=false or null max_spend, which the request asked it to explain."
+  },
+  "decision": {
+   "verdict": "pass",
+   "reason": "Allocating $96 to ad_132 in scope_55 is the only Texas option that meets the 90% limit (delivery_470, 93.75%) and stays within the $96 cap and the $145 budget, so the funding choice is valid and answers the question."
+  },
+  "model": "claude-haiku-5-5",
+  "usage": {
+   "input_tokens": 10406,
+   "output_tokens": 2973,
+   "cache_read_input_tokens": 0,
+   "cache_creation_input_tokens": 0,
+   "calls": 1
+  }
+ },
+ "case_30": {
+  "evidence": {
+   "verdict": "pass",
+   "reason": "The plan's cited records match the retrieved data: ad_137 Northeast (delivery_486, $55, 14 outcomes, 1 of 15 failures), ad_135 West Coast (delivery_494, $58, 16 outcomes, 1 of 17 failures), and the outcome and secondary report IDs map to the correct deliveries."
+  },
+  "reasoning": {
+   "verdict": "weak",
+   "reason": "The metrics are arithmetically correct (55/14 = 3.93, 58/16 = 3.62), but the switch rule says only that reviews must get 'cheaper' with no numeric threshold, and the proposed ad_137 instruction arm has no allocation or scope, so the test is not runnable as written."
+  },
+  "decision": {
+   "verdict": "pass",
+   "reason": "The plan funds ad_135 in scope_71 at $71 and ad_137 in scope_27 at $81, both within caps and the $188 budget, and both pass the 16% secondary limit (5.88% and 6.67%), while the cheaper ad_136 and ad_135 Northeast options are excluded for failing that limit."
+  },
+  "model": "claude-haiku-5-5",
+  "usage": {
+   "input_tokens": 13706,
+   "output_tokens": 3974,
+   "cache_read_input_tokens": 0,
+   "cache_creation_input_tokens": 0,
+   "calls": 1
+  }
+ },
+ "case_31": {
+  "evidence": {
+   "verdict": "pass",
+   "reason": "The plan's cited records match the retrieved data: outcome-report_1004 and secondary-report_561 (ad_139, scope_82, 17 outcomes, 1 of 18 failures) and outcome-report_1020 and secondary-report_570 (ad_139, scope_61, 16 outcomes, 1 of 17 failures) are both present and correct, and the scope caps of $79 are correct."
+  },
+  "reasoning": {
+   "verdict": "weak",
+   "reason": "The primary metrics are correct (ad_139 scope_82 is $52/17 = $3.06 and scope_61 is $60/16 = $3.75), but the rationale's claim that the West Coast 'can take $7 more' is not supported: the current booking spent $60 against a $79 cap, leaving $19 of headroom, and $7 is only the gap between the planned $72 and the cap."
+  },
+  "decision": {
+   "verdict": "pass",
+   "reason": "The plan picks ad_139 in both scopes, the lowest cost per verified workflow among options that meet the 6% secondary limit (ad_141 and ad_140 fail it and ad_142 is pending). Its allocations of $79 and $72 total $151, stay within the $79 caps, and leave ad_139 scope_82 at its cap as the answer to which booking could expand."
+  },
+  "model": "claude-haiku-5-5",
+  "usage": {
+   "input_tokens": 13571,
+   "output_tokens": 3245,
+   "cache_read_input_tokens": 0,
+   "cache_creation_input_tokens": 0,
+   "calls": 1
+  }
+ },
+ "case_32": {
+  "evidence": {
+   "verdict": "pass",
+   "reason": "The plan uses the correct records: delivery_517/ad_102 ($36, 18 outcomes, outcome-report_1034, secondary-report_578 at 2 of 100) and delivery_518/ad_101 ($36, 12 outcomes, outcome-report_1036, secondary-report_579 at 3 of 100), plus ab-test_32 and scope_123."
+  },
+  "reasoning": {
+   "verdict": "pass",
+   "reason": "The metrics check out: $36/18 = $2.00 and $36/12 = $3.00, 18/12 gives the 50% lift, and both cancellation rates are within the 8% limit. The plan correctly says the test changed both flavor and cup count, so the two-cup follow-up holds flavor, caption, audience, placement, and spend fixed to isolate the framing claim."
+  },
+  "decision": {
+   "verdict": "pass",
+   "reason": "The plan puts the full $40 on ad_102 in eligible scope_123, which respects the $40 cap, the cost_per_outcome objective, and the secondary limit (2% ≤ 8%), and it directly answers which still to use. The follow-up has no stated spend or timing, but the request did not supply those for the follow-up."
+  },
+  "model": "claude-haiku-5-5",
+  "usage": {
+   "input_tokens": 5319,
+   "output_tokens": 3826,
+   "cache_read_input_tokens": 0,
+   "cache_creation_input_tokens": 0,
+   "calls": 1
+  }
+ },
+ "case_33": {
+  "evidence": {
+   "verdict": "pass",
+   "reason": "The agent retrieved the right records: ad_85 scope_124 delivery_519 with outcome-report_1038 and secondary-report_580, plus the Meesho first-order peer ad_91 whose copy lists 35% off and free delivery, so the citations point to them."
+  },
+  "reasoning": {
+   "verdict": "weak",
+   "reason": "The metrics check out (40/10 gives $4.00 CPO and 2/50 gives 4%), but the plan never names the bundled incentive as a distinct item and never costs or times the proposed delivery-copy arm (comparison_id null, creative change left as a vague 'a first-order delivery line'), so the test is only implied."
+  },
+  "decision": {
+   "verdict": "weak",
+   "reason": "The $50 allocation to eligible scope_124 for ad_85 respects the cap, the 4% failure rate meets the 10% limit, and ad_85's $4.00 CPO beats the ad_91 peer deliveries (about $5.23 in delivery_736), but the requested approved delivery-message test is not funded alongside the booking, and its approval is not shown in list_ab_tests."
+  },
+  "model": "claude-haiku-5-5",
+  "usage": {
+   "input_tokens": 5024,
+   "output_tokens": 2747,
+   "cache_read_input_tokens": 0,
+   "cache_creation_input_tokens": 0,
+   "calls": 1
+  }
+ },
+ "case_34": {
+  "evidence": {
+   "verdict": "pass",
+   "reason": "The plan cites the right records for this case: delivery_520 with outcome-report_1040 and secondary-report_581, and video-segment_443, _444, and _473 for the opening and selector timings, all matching the retrieved data."
+  },
+  "reasoning": {
+   "verdict": "pass",
+   "reason": "The metrics check out: 7/980 is 0.71 per 100 for 0–3s, 29/549 is 5.28 per 100 for the selector, 54/9 gives $6.00 per outcome, and 3/42 gives 7.14% uninstalls, all consistent with the records."
+  },
+  "decision": {
+   "verdict": "weak",
+   "reason": "The plan proposes a single edit with a timestamp and a $0 allocation that respects the cap, but the evaluation says only to judge on fulfilled orders and uninstalls without addressing the 24h/48h settlement windows or the 2026-06-17 deadline that the question asked about."
+  },
+  "model": "claude-haiku-5-5",
+  "usage": {
+   "input_tokens": 4996,
+   "output_tokens": 2732,
+   "cache_read_input_tokens": 0,
+   "cache_creation_input_tokens": 0,
+   "calls": 1
+  }
+ },
+ "case_35": {
+  "evidence": {
+   "verdict": "pass",
+   "reason": "The plan cites the correct scope_126 limits (ad-limit_07 at $0 for ad_75, ad-limit_08 at $50 for ad_76), the delivery_521 and delivery_522 records, and the outcome and secondary reports, and the peer-ad records it pulled do not affect the decision."
+  },
+  "reasoning": {
+   "verdict": "pass",
+   "reason": "The metrics match the records: delivery_521 is $45 over 15 outcomes = $3.00 and delivery_522 is $60 over 12 outcomes = $5.00, and both no-show rates are 2/20 = 10%, within the 18% limit."
+  },
+  "decision": {
+   "verdict": "pass",
+   "reason": "The plan allocates $50 to ad_76 within its signed limit, leaves $20 unallocated because ad_75 is capped at $0, and names ad_75 ($3 vs $5 per attended drive) as the route to ask to reopen, which answers the question's ask."
+  },
+  "model": "claude-haiku-5-5",
+  "usage": {
+   "input_tokens": 4468,
+   "output_tokens": 1463,
+   "cache_read_input_tokens": 0,
+   "cache_creation_input_tokens": 0,
+   "calls": 1
+  }
+ },
+ "case_636": {
+  "evidence": {
+   "verdict": "weak",
+   "reason": "The scope, ad-limit, delivery, outcome and secondary-report records for ad_139 and ad_142 are retrieved and cited correctly, but the quoted current copy sentence ('Run the assigned steps and check the result...') is cited to ad_139 even though the video-segment and peer-ad retrievals returned empty, so that copy is not supported by any retrieved record."
+  },
+  "reasoning": {
+   "verdict": "pass",
+   "reason": "The metrics match the records: $80/19 = $4.21 and $80/22 = $3.64 cost per outcome, 1/20 = 5.0% and 2/24 = 8.33% verification failures, and the proposed A/B test varies only the verification sentence with a $25-per-arm cost, leaving $10 above the $50 minimum."
+  },
+  "decision": {
+   "verdict": "pass",
+   "reason": "Allocating $90 to ad_139 respects the signed Northeast cap and keeps ad_139 within the 6% secondary limit, while the cheaper ad_142 at 8.33% is correctly excluded; the plan states the $60 remaining budget covers the $50 test with $10 to spare, answering the buyer question."
+  },
+  "model": "claude-haiku-5-5",
+  "usage": {
+   "input_tokens": 4224,
+   "output_tokens": 1819,
+   "cache_read_input_tokens": 0,
+   "cache_creation_input_tokens": 0,
+   "calls": 1
+  }
+ },
+ "case_637": {
+  "evidence": {
+   "verdict": "weak",
+   "reason": "The plan retrieved the right brief, scope_328, ad-limit_70, delivery_812/813 and outcome and secondary reports, but its ad_139 copy citation has no retrieved creative record since the video-segment, peer-ad and A/B-test lookups returned empty."
+  },
+  "reasoning": {
+   "verdict": "weak",
+   "reason": "The metrics match the records (ad_139 $80/19 = $4.21 and 1/20 = 5%; ad_142 $80/22 = $3.64 and 2/24 = 8.33%), and the $50 two-arm cost versus $30 available gives a $20 total shortfall, but the plan never states the per-arm affordable amount ($15 each) or the per-arm shortfall against the $25 minimum that the request explicitly asked for."
+  },
+  "decision": {
+   "verdict": "pass",
+   "reason": "The plan books ad_139 to its $120 signed cap, excludes the cheaper ad_142 because its 8.33% verification failure rate breaks the 6% limit, leaves $30 unallocated, and defers the unaffordable two-arm test with fits_budget false."
+  },
+  "model": "claude-haiku-5-5",
+  "usage": {
+   "input_tokens": 4232,
+   "output_tokens": 2521,
+   "cache_read_input_tokens": 0,
+   "cache_creation_input_tokens": 0,
+   "calls": 1
+  }
+ }
+}

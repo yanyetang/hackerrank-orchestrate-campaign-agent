@@ -67,3 +67,14 @@ def test_usage_summary_sums_and_prices():
     expected = (200 * 0.10 + 400 * 0.10 * 1.25 + 2000 * 0.10 * 0.1 + 100 * 0.50) / 1e6
     assert abs(m["cost_usd"] - expected) < 1e-9
     assert s["requests"] == 2
+
+
+def test_combine_judge_weak_is_advisory_but_fail_downgrades():
+    from evaluation.main import combine
+
+    ok = {a: {"verdict": "pass", "notes": []} for a in ("evidence", "reasoning", "decision")}
+    weak = {a: {"verdict": "weak", "reason": "r"} for a in ("evidence", "reasoning", "decision")}
+    failed = {**weak, "decision": {"verdict": "fail", "reason": "r"}}
+    assert combine(ok, weak) == "pass"
+    assert combine(ok, failed) == "weak"
+    assert combine({**ok, "decision": {"verdict": "fail", "notes": ["x"]}}, None) == "fail"
