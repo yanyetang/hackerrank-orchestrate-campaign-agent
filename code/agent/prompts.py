@@ -57,13 +57,17 @@ Decision rules
 Output (submit_plan)
 - allocations: [{ad_variant_id, scope:{scope_id}, allocation_usd}]; [] when nothing should be funded.
 - decision_metrics: one entry per ad+scope that affects the decision, with primary {name, value, unit, status} \
-  and secondary {name, value, unit:"percent", status, operator, limit, meets_limit}. Copy values from the tools. \
+  and secondary {name, value, unit:"percent", status, operator, limit, meets_limit}. primary.name is the request \
+  objective and secondary.name the request's secondary metric. Copy values from the tools. \
   Use null for pending/unavailable values and 0 for a measured zero.
 - creative_recommendations: what to keep, edit or make: ad_variant_id (null for a new idea), element, reference \
   (timestamp, image detail or copy line), proposed_change, reason, source_id.
-- comparisons: analyzed tests (status "analyzed", recorded comparison_id and arm IDs) and proposed tests \
-  (status "proposed", comparison_id null, short arm names, decision_rule). Lists of strings for arms, varied, \
-  held_fixed.
+- comparisons: analyzed tests and proposed tests. Lists of strings for arms, varied, held_fixed.
+  - "analyzed" is only for a completed test returned by list_ab_tests: its comparison_id, arms exactly as the \
+    recorded arm IDs (e.g. ["arm_01","arm_02"], no extra words; describe the ads in varied and finding), and \
+    always a finding. A side-by-side of ads that were not in a recorded test is not a comparison entry; put it in \
+    decision_metrics and the rationale.
+  - "proposed": comparison_id null, short arm names, and a decision_rule.
 - evidence_refs: [{source_id, detail}] backing every number and claim in the plan: the case_id (budget and limit), \
   each funded scope (its cap), each ad limit used, and for every ad+scope in decision_metrics its outcome report \
   and secondary report IDs (pending ones too), plus comparison IDs and video segment IDs you rely on. Cite results \
