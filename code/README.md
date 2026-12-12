@@ -76,6 +76,11 @@ Overall verdict: FAIL if the decision check fails; WEAK if another automated che
 
 During development, `sample_score.py` compared sample-run plans with the worked answers (case_01 excluded, since its worked plan is the prompt's format example). Final sample run: 36/36 exact allocations, 100% matching analyzed and proposed comparisons, about 60% citation overlap.
 
+## Tried and not adopted
+
+- **A checker rule for quoted copy.** The judge found plans quoting ad text that isn't in the ad. A rule requiring quoted copy to appear in the catalog passed all official plans but would have rejected many correct plans, because agents also quote text printed inside images and video frames, which the checker can't read. Only what code can verify exactly is enforced in code.
+- **Prompt rules for creative grounding, runnable test proposals and checked rankings (v6).** On the 37 samples the judge graded v6 no better than v5 (reasoning 25 vs 27 pass), within run-to-run noise, so the submission keeps the v5 prompt.
+
 ## Cost and nondeterminism
 
 - Token and cost totals for the submitted run and its evaluation are in `evaluation/usage_report.md`. Haiku 5.5 costs $0.10 / $0.50 per million input / output tokens; the full run costs about $2 and the judge about $1.
