@@ -102,3 +102,20 @@ def test_schemas_cover_tools():
     names = {t["name"] for t in TOOL_SCHEMAS}
     assert names == {"get_request", "get_brief", "list_scopes", "get_delivery_metrics", "list_ab_tests",
                      "get_video_segments", "view_creative", "get_peer_ads", "estimate_test_cost", "submit_plan"}
+
+
+def test_view_creative_frame_at_video_end():
+    ctx = make_ctx("case_16", sample=True)  # Red Bull, campaign_15
+    blocks = run_tool(ctx, "view_creative", {"ad_id": "ad_69", "timestamps_s": [5.97, 99]})
+    assert [b["type"] for b in blocks].count("image") >= 1
+
+
+def test_unexpected_tool_failure_becomes_tool_error(monkeypatch):
+    import agent.tools as tools
+
+    def boom(ctx):
+        raise RuntimeError("disk on fire")
+
+    monkeypatch.setitem(tools.TOOLS, "get_brief", boom)
+    with pytest.raises(ToolError, match="disk on fire"):
+        run_tool(CTX, "get_brief", {})

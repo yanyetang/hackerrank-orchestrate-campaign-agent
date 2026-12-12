@@ -274,7 +274,7 @@ def view_creative(ctx: CaseContext, ad_id: str, timestamps_s: list[float] | None
     elif paths[0].suffix.lower() == ".mp4":
         duration = media.video_duration_s(paths[0])
         stamps = timestamps_s or [0, min(3, duration / 2), duration / 2]
-        stamps = sorted({round(min(max(t, 0), duration - 0.05), 2) for t in stamps})[:6]
+        stamps = sorted({round(min(max(t, 0), max(duration - 0.25, 0)), 2) for t in stamps})[:6]
         info.update(media="video", duration_s=round(duration, 2), frames_at_s=stamps)
         images = [media.frame(paths[0], t) for t in stamps]
     else:
@@ -328,8 +328,12 @@ def run_tool(ctx: CaseContext, name: str, args: dict) -> list[dict]:
         raise ToolError(f"Unknown tool {name}.")
     try:
         result = TOOLS[name](ctx, **args)
+    except ToolError:
+        raise
     except TypeError as e:
         raise ToolError(f"Bad arguments for {name}: {e}") from e
+    except Exception as e:  # a tool bug or media failure must not end the case
+        raise ToolError(f"{name} failed: {e}") from e
     if name == "view_creative":
         return result
     return [{"type": "text", "text": json.dumps(result, ensure_ascii=False, separators=(",", ":"))}]

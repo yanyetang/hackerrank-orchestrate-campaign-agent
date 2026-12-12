@@ -17,7 +17,8 @@ def media_paths(media_path: str) -> list[Path]:
 
 def video_duration_s(path: Path) -> float:
     out = subprocess.run(
-        ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(path)],
+        ["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=duration", "-of", "csv=p=0",
+         str(path)],
         capture_output=True, text=True, check=True,
     )
     return float(out.stdout.strip())
@@ -44,4 +45,13 @@ def still(path: Path) -> dict:
 
 
 def frame(path: Path, at_s: float) -> dict:
-    return image_block(_jpeg(path, CACHE / f"{path.stem}_{int(at_s * 1000)}.jpg", seek_s=at_s))
+    """A frame near at_s; seeks too close to the end yield no frame, so step back up to 1s."""
+    for seek in (at_s, max(0.0, at_s - 0.5), max(0.0, at_s - 1.0)):
+        dest = CACHE / f"{path.stem}_{int(seek * 1000)}.jpg"
+        try:
+            _jpeg(path, dest, seek_s=seek)
+        except subprocess.CalledProcessError:
+            continue
+        if dest.exists() and dest.stat().st_size:
+            return image_block(dest)
+    raise RuntimeError(f"could not extract a frame near {at_s}s from {path.name}")

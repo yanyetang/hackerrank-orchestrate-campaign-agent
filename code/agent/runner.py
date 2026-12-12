@@ -32,7 +32,11 @@ async def run_all(client, requests: list[dict], trace_dir: Path, model: str, eff
     async def one(row: dict) -> None:
         nonlocal spent, done
         async with sem:
-            result = await run_case(client, context(row), model=model, effort=effort)
+            try:
+                result = await run_case(client, context(row), model=model, effort=effort)
+            except Exception as e:  # one broken case must not stop the other 499
+                result = {"case_id": row["case_id"], "model": model, "plan": None, "status": "error",
+                          "error": f"{type(e).__name__}: {e}", "usage": {"calls": 0}}
         (trace_dir / f"{row['case_id']}.json").write_text(json.dumps(result, ensure_ascii=False, default=str),
                                                           encoding="utf-8")
         spent += cost_usd(model, result["usage"])
