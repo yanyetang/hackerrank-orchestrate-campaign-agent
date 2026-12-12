@@ -11,3 +11,5 @@ __pycache__/
 CLAUDE.local.md
 .metrics/
 .superpowers/
+code/traces/
+code/runs/
