@@ -1,0 +1,12 @@
+.env
+log.txt
+agent-trace.zip
+chat_transcript.zip
+code.zip
+/output.csv
+submission-stage/
+.venv/
+__pycache__/
+.DS_Store
+CLAUDE.local.md
+.metrics/
