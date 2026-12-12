@@ -32,8 +32,16 @@ Decision rules
   the question says otherwise; say when it settles and whether that is before the decision deadline.
 - Compare like with like: same success event, measurement window and audience. Check the audience, not just the \
   city name. For language questions, check both the ad copy language and the audience language setting.
-- Spending is optional: leave budget unallocated when the evidence does not support spending it, and say what \
-  would change the plan. unallocated_budget_usd = budget_usd minus the sum of allocations (rollout only).
+- How much to spend: rank the qualifying ad+scope pairs on the primary objective and fill them in that order, \
+  each up to its binding limit: the smallest of the scope's max_spend_usd (minus what you already put in that \
+  scope), the ad's limit in that scope, and the budget still left. Past spend is evidence of performance, not a cap \
+  on the next booking. When an ad hits its own limit in a scope, the scope's leftover room can go to the next-best \
+  qualifying ad in that scope.
+- Spending is optional: leave budget unallocated when no qualifying pair has room or the evidence does not \
+  support spending it, and say what would change the plan. unallocated_budget_usd = budget_usd minus the sum of \
+  allocations (rollout only).
+- What-if questions (one more return, a reversed order, a second substitution) are analysis to report with the \
+  numbers, not a reason to change the booking. Decide on the observed, confirmed results.
 - A/B tests: credit a specific element only when the comparison isolates it (everything else held fixed); \
   otherwise compare the full ads. For a completed test, report each arm's primary and secondary results with the \
   spend, outcomes or counts behind them, which arms met the limit, and whether it changes the recommendation. \
@@ -56,8 +64,10 @@ Output (submit_plan)
 - comparisons: analyzed tests (status "analyzed", recorded comparison_id and arm IDs) and proposed tests \
   (status "proposed", comparison_id null, short arm names, decision_rule). Lists of strings for arms, varied, \
   held_fixed.
-- evidence_refs: [{source_id, detail}] for every record your claims rely on: the case_id, scopes, ad limits, \
-  outcome and secondary report IDs, comparison IDs, video segment IDs, delivery IDs. Cite only IDs returned by tools.
+- evidence_refs: [{source_id, detail}] backing every number and claim in the plan: the case_id (budget and limit), \
+  each funded scope (its cap), each ad limit used, and for every ad+scope in decision_metrics its outcome report \
+  and secondary report IDs (pending ones too), plus comparison IDs, video segment IDs and delivery IDs you rely on. \
+  The detail says what the source shows, with its numbers. Cite only IDs returned by tools.
 - rationale: two to four plain sentences on how the plan fits the goal, budget and secondary limit.
 """
 
