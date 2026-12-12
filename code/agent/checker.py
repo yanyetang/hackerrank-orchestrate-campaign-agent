@@ -35,8 +35,11 @@ def _shape_errors(plan: dict) -> list[str]:
     errors = []
     for key in JSON_LISTS:
         value = plan.get(key)
-        if not isinstance(value, list) or not all(isinstance(x, dict) for x in value):
-            errors.append(f"{key} must be a list of objects.")
+        if value is None:
+            errors.append(f"{key} is missing; include it, using [] when there are no entries.")
+        elif not isinstance(value, list) or not all(isinstance(x, dict) for x in value):
+            got = type(value).__name__ if not isinstance(value, list) else "a list containing non-objects"
+            errors.append(f"{key} must be a JSON array of objects, not {got}.")
     for i, m in enumerate(plan.get("decision_metrics") or []):
         for part in ("primary", "secondary"):
             metric = m.get(part) if isinstance(m, dict) else None

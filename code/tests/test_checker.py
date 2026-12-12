@@ -108,3 +108,10 @@ def test_unparseable_string_left_for_checker():
     p = plan(WORKED, 15)
     p["evidence_refs"] = "not json"
     assert check_plan(CTX, normalize_plan(p), retrieved())
+
+
+def test_missing_field_says_missing():
+    p = plan(WORKED, 15)
+    del p["comparisons"]
+    errors = check_plan(CTX, p, retrieved())
+    assert any("comparisons is missing" in e for e in errors)
