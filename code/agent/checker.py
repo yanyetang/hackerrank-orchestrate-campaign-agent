@@ -17,6 +17,20 @@ def retrieved_ids_from(blocks: list[dict]) -> set[str]:
     return {m for b in blocks if b.get("type") == "text" for m in ID_PATTERN.findall(b["text"])}
 
 
+def normalize_plan(plan: dict) -> dict:
+    """Models sometimes send a long array as a JSON string; decode it so the content is checked, not the wrapping."""
+    fixed = dict(plan)
+    for key in JSON_LISTS:
+        if isinstance(fixed.get(key), str):
+            try:
+                value = json.loads(fixed[key])
+            except json.JSONDecodeError:
+                continue
+            if isinstance(value, list):
+                fixed[key] = value
+    return fixed
+
+
 def _shape_errors(plan: dict) -> list[str]:
     errors = []
     for key in JSON_LISTS:

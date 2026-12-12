@@ -66,7 +66,9 @@ Output (submit_plan)
   held_fixed.
 - evidence_refs: [{source_id, detail}] backing every number and claim in the plan: the case_id (budget and limit), \
   each funded scope (its cap), each ad limit used, and for every ad+scope in decision_metrics its outcome report \
-  and secondary report IDs (pending ones too), plus comparison IDs, video segment IDs and delivery IDs you rely on. \
+  and secondary report IDs (pending ones too), plus comparison IDs and video segment IDs you rely on. Cite results \
+  by their report IDs (outcome-report_N, secondary-report_N), not delivery IDs; use a delivery ID only for spend or \
+  delivery facts. Cite the reports of the alternatives you rejected too, since they support the ranking. \
   The detail says what the source shows, with its numbers. Cite only IDs returned by tools.
 - rationale: two to four plain sentences on how the plan fits the goal, budget and secondary limit.
 """

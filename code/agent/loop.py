@@ -4,7 +4,7 @@ import json
 
 import anthropic
 
-from agent.checker import check_plan, retrieved_ids_from
+from agent.checker import check_plan, normalize_plan, retrieved_ids_from
 from agent.data import CaseContext
 from agent.prompts import SYSTEM_PROMPT, first_message
 from agent.tools import TOOL_SCHEMAS, ToolError, run_tool
@@ -80,6 +80,7 @@ async def run_case(client, ctx: CaseContext, model: str, effort: str, max_turns:
             args = block.input if isinstance(block.input, dict) else json.loads(block.input)
             result["tool_calls"].append({"name": block.name, "input": args if block.name != "submit_plan" else "..."})
             if block.name == "submit_plan":
+                args = normalize_plan(args)
                 errors = check_plan(ctx, args, retrieved)
                 result.update(plan=args, checker_errors=errors)
                 if not errors:

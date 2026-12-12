@@ -89,3 +89,22 @@ def test_malformed_metrics_rejected():
 def test_retrieved_ids_parse_tool_text():
     ids = retrieved_ids_from([{"type": "text", "text": json.dumps({"x": "outcome-report_02", "y": ["ab-test_01"]})}])
     assert {"outcome-report_02", "ab-test_01"} <= ids
+
+
+def test_stringified_lists_are_decoded():
+    from agent.checker import normalize_plan
+
+    p = plan(WORKED, 15)
+    p["evidence_refs"] = json.dumps(p["evidence_refs"])
+    p["comparisons"] = "[]"
+    fixed = normalize_plan(p)
+    assert isinstance(fixed["evidence_refs"], list) and fixed["comparisons"] == []
+    assert check_plan(CTX, fixed, retrieved()) == []
+
+
+def test_unparseable_string_left_for_checker():
+    from agent.checker import normalize_plan
+
+    p = plan(WORKED, 15)
+    p["evidence_refs"] = "not json"
+    assert check_plan(CTX, normalize_plan(p), retrieved())
