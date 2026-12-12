@@ -115,3 +115,23 @@ def test_missing_field_says_missing():
     del p["comparisons"]
     errors = check_plan(CTX, p, retrieved())
     assert any("comparisons is missing" in e for e in errors)
+
+
+def test_broken_stringified_list_recovers_all_objects():
+    from agent.checker import normalize_plan
+
+    p = plan(WORKED, 15)
+    p["evidence_refs"] = '[{"source_id": "case_01", "detail": "a"}], {"source_id": "ad-limit_01", "detail": "b"}]'
+    fixed = normalize_plan(p)
+    assert [r["source_id"] for r in fixed["evidence_refs"]] == ["case_01", "ad-limit_01"]
+
+
+def test_fields_spilled_into_a_string_are_restored():
+    from agent.checker import normalize_plan
+
+    p = plan(WORKED, 15)
+    del p["rationale"]
+    p["evidence_refs"] = '[{"source_id": "case_01", "detail": "a"}],"rationale":"Use Boston text."}'
+    fixed = normalize_plan(p)
+    assert fixed["evidence_refs"] == [{"source_id": "case_01", "detail": "a"}]
+    assert fixed["rationale"] == "Use Boston text."

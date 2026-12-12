@@ -18,17 +18,46 @@ def retrieved_ids_from(blocks: list[dict]) -> set[str]:
 
 
 def normalize_plan(plan: dict) -> dict:
-    """Models sometimes send a long array as a JSON string; decode it so the content is checked, not the wrapping."""
+    """Undo JSON-wrapping slips in long tool inputs so the content is checked, not the wrapping.
+
+    Models sometimes send an array as a JSON string, close it early and keep writing objects, or let the rest of
+    the plan ("rationale": ...) spill into that string. Recovered fields never overwrite fields already present.
+    """
     fixed = dict(plan)
     for key in JSON_LISTS:
         if isinstance(fixed.get(key), str):
-            try:
-                value = json.loads(fixed[key])
-            except json.JSONDecodeError:
-                continue
-            if isinstance(value, list):
-                fixed[key] = value
+            items, spilled = _decode_objects(fixed[key])
+            if items is not None:
+                fixed[key] = items
+                for k, v in spilled.items():
+                    fixed.setdefault(k, v)
     return fixed
+
+
+def _decode_objects(text: str) -> tuple[list | None, dict]:
+    try:
+        value = json.loads(text)
+        return (value if isinstance(value, list) else None), {}
+    except json.JSONDecodeError:
+        pass
+    decoder, items, i = json.JSONDecoder(), [], 0
+    while i < len(text):
+        if text[i] in "[],\n\t ":
+            i += 1
+            continue
+        if text[i] == '"':  # the rest of the plan spilled in as "key": value pairs
+            try:
+                spilled = json.loads("{" + text[i:].rstrip().rstrip("]"))
+            except json.JSONDecodeError:
+                spilled = {}
+            ok = items and all(isinstance(x, dict) for x in items)
+            return (items if ok else None), (spilled if isinstance(spilled, dict) else {})
+        try:
+            value, i = decoder.raw_decode(text, i)
+        except json.JSONDecodeError:
+            return None, {}
+        items += value if isinstance(value, list) else [value]
+    return (items if items and all(isinstance(x, dict) for x in items) else None), {}
 
 
 def _shape_errors(plan: dict) -> list[str]:
