@@ -78,3 +78,50 @@ def test_combine_judge_weak_is_advisory_but_fail_downgrades():
     assert combine(ok, weak) == "pass"
     assert combine(ok, failed) == "weak"
     assert combine({**ok, "decision": {"verdict": "fail", "notes": ["x"]}}, None) == "fail"
+
+
+def _metric(ad, scope, primary, secondary, pstatus="confirmed"):
+    return {"ad_variant_id": ad, "scope": {"scope_id": scope},
+            "primary": {"name": "x", "value": primary, "unit": "USD", "status": pstatus},
+            "secondary": {"name": "y", "value": secondary, "unit": "percent", "status": "confirmed"}}
+
+
+def test_pooled_value_across_deliveries_is_accepted():
+    from evaluation.checks import reasoning_check
+    from agent.tools import delivery_rows
+
+    ctx = make_ctx("case_12", sample=True)
+    rows = [r for r in delivery_rows(ctx) if len([x for x in delivery_rows(ctx) if x["ad_id"] == r["ad_id"]
+                                                  and x["scope_id"] == r["scope_id"]]) > 1]
+    if not rows:  # this case has one delivery per pair; pooled == single, so just ensure no false flag
+        rows = delivery_rows(ctx)[:1]
+    r = rows[0]
+    plan = {**PLAN, "comparisons": [], "decision_metrics": [_metric(r["ad_id"], r["scope_id"], r["primary"]["value"],
+                                                                    r["secondary"]["value"])]}
+    assert reasoning_check({"plan": plan}, ctx)["verdict"] == "pass"
+
+
+def test_pooled_rate_recomputed_from_counts():
+    from evaluation.checks import pooled_values
+
+    rows = [{"spend_usd": 50.0, "outcome": {"count": 10, "status": "confirmed"},
+             "secondary": {"numerator": 1, "denominator": 20, "status": "confirmed"}},
+            {"spend_usd": 30.0, "outcome": {"count": 6, "status": "confirmed"},
+             "secondary": {"numerator": 2, "denominator": 10, "status": "confirmed"}}]
+    pooled = pooled_values(rows, "cost_per_outcome", None, None)
+    assert pooled["primary"] == 5.0 and pooled["secondary"] == 10.0
+
+
+def test_net_value_uses_terms_the_agent_passed():
+    from evaluation.checks import value_terms_from_trace
+
+    t = {"tool_calls": [{"name": "get_delivery_metrics",
+                         "input": {"value_per_outcome_usd": [{"ad_id": "ad_09", "value_usd": 22}]}}]}
+    assert value_terms_from_trace(t) == {"ad_09": 22.0}
+
+
+def test_projected_metric_not_compared_to_history():
+    from evaluation.checks import reasoning_check
+
+    plan = {**PLAN, "comparisons": [], "decision_metrics": [_metric("ad_12", "scope_110", 11, 4.0, "projected")]}
+    assert reasoning_check({"plan": plan}, CTX)["verdict"] == "pass"

@@ -5,6 +5,7 @@ import re
 
 from agent.checker import check_plan, retrieved_ids_from
 from agent.data import CaseContext
+from agent.metrics import primary_metric
 from agent.tools import ToolError, delivery_rows, run_tool
 
 REQUIRED_TOOLS = ("get_brief", "list_scopes", "get_delivery_metrics")
@@ -51,25 +52,55 @@ def evidence_check(trace: dict, ctx: CaseContext) -> dict:
     return _verdict(notes)
 
 
+def value_terms_from_trace(trace: dict) -> dict[str, float]:
+    """Per-ad value terms the agent passed to get_delivery_metrics (taken from the question text)."""
+    terms = {}
+    for c in trace.get("tool_calls", []):
+        if c["name"] == "get_delivery_metrics" and isinstance(c["input"], dict):
+            for t in c["input"].get("value_per_outcome_usd") or []:
+                terms[t["ad_id"]] = float(t["value_usd"])
+    return terms
+
+
+def pooled_values(rows: list[dict], objective: str, value_usd, incentive_usd) -> dict:
+    """Primary and secondary pooled over several deliveries of one ad in one scope (settled ones only)."""
+    settled = [r for r in rows if r["outcome"]["status"] == "confirmed"]
+    primary = None
+    if settled:
+        spend = sum(r["spend_usd"] for r in settled)
+        count = sum(r["outcome"]["count"] for r in settled)
+        primary = primary_metric(objective, spend, count, "confirmed", value_usd, incentive_usd)["value"]
+    sec = [r["secondary"] for r in rows if r["secondary"]["status"] == "confirmed"]
+    den = sum(s["denominator"] for s in sec)
+    secondary = round(100 * sum(s["numerator"] for s in sec) / den, 2) if den else None
+    return {"primary": primary, "secondary": secondary}
+
+
 def reasoning_check(trace: dict, ctx: CaseContext) -> dict:
     plan = trace.get("plan")
     if not plan:
         return _verdict(["no plan to review"])
     notes = []
+    terms = value_terms_from_trace(trace)
     for m in plan.get("decision_metrics") or []:
         if not isinstance(m, dict):
             continue
         ad_id, scope_id = m.get("ad_variant_id"), (m.get("scope") or {}).get("scope_id")
         try:
-            rows = delivery_rows(ctx, scope_id=scope_id, ad_id=ad_id)
+            rows = delivery_rows(ctx, scope_id=scope_id, ad_id=ad_id, value_terms=terms)
         except ToolError:
             notes.append(f"decision_metrics names {scope_id}, which is not a scope of this case")
             continue
         if not rows:
             continue
+        value = terms.get(ad_id, float(ctx.request["outcome_value_usd"]) if ctx.request["outcome_value_usd"] else None)
+        incentive = float(ctx.request["incentive_cost_usd"]) if ctx.request["incentive_cost_usd"] else None
+        pooled = pooled_values(rows, ctx.request["objective"], value, incentive)
         for part in ("primary", "secondary"):
+            if (m.get(part) or {}).get("status") in ("projected", "partial_window"):
+                continue  # a forecast or partial window is not a historical record to match
             claimed = (m.get(part) or {}).get("value")
-            if not any(_close(claimed, r[part]["value"]) for r in rows):
+            if not any(_close(claimed, v) for v in [r[part]["value"] for r in rows] + [pooled[part]]):
                 actual = [r[part]["value"] for r in rows]
                 notes.append(f"{ad_id}/{scope_id} {part} {claimed} does not match the records {actual}")
             elif (m.get(part) or {}).get("status") == "confirmed" and all(r[part]["status"] != "confirmed" for r in rows):
