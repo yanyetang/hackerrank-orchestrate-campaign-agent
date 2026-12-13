@@ -25,6 +25,62 @@ Results: 500/500 plans pass the checker. The evaluation gives 478 pass, 22 weak,
 | Runner | `code/agent/runner.py`, `code/main.py` | 8 cases in parallel, one trace per case, resume, `--replay` |
 | Evaluator | `code/evaluation/` | Automated checks + calibrated AI judge → `evaluation.md`, `usage_report.md` |
 
+### Architecture diagram
+
+```mermaid
+flowchart LR
+    CSV[("dataset/<br/>marketing_requests.csv")] --> Main["main.py"]
+    Main --> Runner["runner.py<br/>8 cases in parallel, resume"]
+    Runner -->|"one CaseContext<br/>(case, campaign, as_of)"| Loop["loop.py<br/>tool-use loop"]
+    Loop <-->|"system prompt (cached)<br/>+ tool schemas"| Claude(["Claude Haiku 5.5"])
+    Loop --> Tools["tools.py<br/>10 tools, math in Python"]
+    Tools --> Vis["visibility.py<br/>as_of cutoff rules"]
+    Tools --> Data["data.py<br/>read-only SQLite"]
+    Tools --> Media["media.py<br/>images, ffmpeg frames"]
+    Data --> DB[("dataset/ SQLite")]
+    Loop -->|"submit_plan"| Checker["checker.py<br/>budget, caps, limits, citations"]
+    Checker -->|"errors (up to 2 fixes)"| Loop
+    Runner --> Traces[("code/traces/<br/>one JSON per case")]
+    Traces -->|"csv_out.py"| Out[("output.csv")]
+    Traces --> Eval["code/evaluation/<br/>checks + calibrated judge"]
+    Eval --> Reports[("evaluation.md<br/>usage_report.md")]
+```
+
+### Sequence for one case
+
+```mermaid
+sequenceDiagram
+    participant R as runner.py
+    participant L as loop.py
+    participant C as Claude Haiku 5.5
+    participant T as tools.py
+    participant K as checker.py
+
+    R->>L: run_case(CaseContext)
+    L->>C: first message + system prompt + tool schemas
+    loop until submit_plan passes (max 20 turns)
+        C-->>L: tool_use (e.g. get_brief, list_scopes, get_delivery_metrics)
+        L->>T: run_tool(ctx, name, args)
+        Note over T: only records with reported_on <= as_of
+        T-->>L: results tagged with record IDs
+        L->>L: remember retrieved IDs
+        L->>C: tool_result
+    end
+    C-->>L: submit_plan(plan)
+    L->>K: check_plan(ctx, plan, retrieved IDs)
+    alt errors and fixes < 2
+        K-->>L: error list
+        L->>C: tool_result (is_error) "Plan rejected. Fix these..."
+        C-->>L: submit_plan(fixed plan)
+        L->>K: check_plan again
+    end
+    K-->>L: no errors
+    L-->>R: plan, status, tool calls, usage
+    R->>R: save trace JSON, add cost
+```
+
+If Claude replies without calling a tool, the loop nudges it once to call `submit_plan`. Any tool failure goes back as an error message, and any crash in a case is caught in the runner so the other cases keep going.
+
 What the agent actually did on the 500: every case called `get_brief`, `list_scopes` and `get_delivery_metrics`; 495 looked up A/B tests; 328 inspected creatives (images or video frames); 51 read video segment metrics; 22 used `estimate_test_cost`. **172 cases (34%) had a plan rejected by the checker and fixed it.** That's the feedback loop doing real work.
 
 ## Key decisions and why
