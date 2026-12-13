@@ -13,5 +13,6 @@ __pycache__/
 CLAUDE.local.md
 .metrics/
 .superpowers/
-code/traces/
+code/traces/*
+!code/traces/scored-haiku-v5/
 code/runs/
