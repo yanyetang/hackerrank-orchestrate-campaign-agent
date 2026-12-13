@@ -1,6 +1,6 @@
-# Interview notes: "Are the Campaigns Working?"
+# Project overview: "Are the Campaigns Working?"
 
-Read this before the interview. Every number here comes from the submitted run (`scored-haiku-v5`) or the logged development runs.
+A tour of how the agent works and why. Every number here comes from the submitted run (`scored-haiku-v5`) or the logged development runs.
 
 ## The 30-second version
 
@@ -93,7 +93,7 @@ What the agent actually did on the 500: every case called `get_brief`, `list_sco
 6. **Haiku 5.5, not a bigger model.** Haiku costs $0.10 / $0.50 per million tokens and Sonnet 5.5 costs $2 / $10. A Sonnet run of 500 cases would have exceeded my $20 budget, and Haiku already matched 36/36 official sample allocations.
 7. **Prompt rules came from failures, then were measured.** The first sample run matched 31/36 allocations. The 5 misses showed three general habits: stopping at past spend, leaving a placement's leftover room empty, and treating what-if questions as reasons not to book. Rules for those took it to 36/36, and it stayed there across later runs.
 
-## The evaluator, and the judge calibration story (likely question)
+## The evaluator, and the judge calibration story
 
 - **Automated checks per case.** *Evidence*: right tools called, and every cited source actually retrieved. *Reasoning*: every metric in the plan matches the tool-computed value, single or pooled across deliveries, and nothing pending is called confirmed; comparisons use recorded test and arm IDs. *Decision*: the plan checker.
 - **AI judge.** It reads the request, the evidence, the check notes and the plan, then grades three areas: pass, weak or fail.
@@ -112,7 +112,7 @@ What the agent actually did on the 500: every case called `get_brief`, `list_sco
 - **A checker rule that quoted copy must be in the ad.** It passed the official answers, but on the real run it would have rejected correct plans that quote text *printed in images or video frames*, which the code can't read. Principle: **enforce in code only what code can verify exactly.**
 - **Prompt rules for creative grounding, runnable test proposals and checked rankings (v6).** The judge graded them no better than v5 on the samples; the difference was within noise. A fair test on the flagged scored cases needs a control group, because rerunning only flagged cases makes any change look good (regression to the mean). I chose to keep v5.
 
-## Numbers to remember
+## Key numbers
 
 | | |
 |---|---|
@@ -125,11 +125,11 @@ What the agent actually did on the 500: every case called `get_brief`, `list_sco
 | Total development API spend | about $12 |
 | Tests | 74 |
 
-## Likely questions, short answers
+## FAQ
 
 - **How do you stop the agent using future data?** The tools filter by `as_of` in code, and the cutoff comes from the frozen case context the loop passes in, not from the model. Citations are checked against what the tools returned.
 - **How do you use A/B comparisons?** `list_ab_tests` gives completed tests with what changed and what was held fixed, with pooled results per arm. A specific element gets credit only if the test isolated it; otherwise the full ads are compared. Both arms are reported on the primary and secondary metrics. When more evidence would change the plan, the agent proposes a test with arms, what's held fixed and a decision rule, plus cost and timing when the request gives prices.
 - **Why is it not "just deterministic code"?** The model reads the free-text question (the traps live there), decides which evidence to gather, looks at images and video frames, ranks options, and writes the comparisons, creative recommendations and rationale. Code supplies correct numbers and enforces hard rules.
 - **What would you do with more time or budget?** A controlled A/B of the v6 prompt on the scored cases the judge flagged; self-consistency (run each case 3 times and take the majority plan); raise citation completeness; try Sonnet on the hardest cases only.
-- **How did you use AI to build it?** Claude Code built it in explained steps. I made the design calls (architecture B, the $20 budget, which fixes to pursue, judge calibration, keeping v5). For the cutoff logic we used my `tdd-pair` skill: Claude wrote the failing tests and step-by-step guidance, and at my request implemented it. Every decision is in `log.txt` and the design and plan docs.
+- **How did you use AI to build it?** Claude Code built it in explained steps. I made the design calls (architecture B, the $20 budget, which fixes to pursue, judge calibration, keeping v5). For the cutoff logic we used my `tdd-pair` skill: Claude wrote the failing tests and step-by-step guidance, and at my request implemented it. Every decision is recorded in the design and plan docs.
 - **Nondeterminism?** Allocations were stable (36/36 in three consecutive sample runs, v3 to v5); citations vary (55–66%). `--replay` reproduces the submitted CSV byte-for-byte from the packaged traces.

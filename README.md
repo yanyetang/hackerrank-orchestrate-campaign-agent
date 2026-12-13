@@ -18,7 +18,7 @@ I built it for the [HackerRank Orchestrate December 2026](https://github.com/int
 | --- | --- |
 | [`code/`](./code) | The agent, tools, checker and evaluator. [`code/README.md`](./code/README.md) covers setup, the one-command run, how comparisons are used, and reproducibility. |
 | [`code/evaluation/`](./code/evaluation) | Per-case verdicts (`evaluation.md`), the token and cost report (`usage_report.md`), and judge calibration |
-| [`docs/`](./docs) | The design spec, the implementation plan, and a [project write-up](./docs/interview-notes.md) with architecture and sequence diagrams |
+| [`docs/`](./docs) | The design spec, the implementation plan, and a [project overview](./docs/project-overview.md) with architecture and sequence diagrams |
 | [`problem_statement.md`](./problem_statement.md) | The original task and output contract |
 | [`dataset/`](./dataset) | The challenge data (synthetic figures) |
 
