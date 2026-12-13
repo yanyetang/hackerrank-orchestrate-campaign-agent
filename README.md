@@ -1,51 +1,41 @@
-# HackerRank Orchestrate - December 2026
+# Campaign budget agent
 
-> **My solution.** This repo is my entry for the HackerRank Orchestrate December 2026 challenge: a tool-using Claude agent that allocates campaign budgets. The solution is in [`code/`](./code); start with [`code/README.md`](./code/README.md) for setup, the one-command run and the approach. The design and the interview write-up are in [`docs/`](./docs).
->
-> The challenge statement and `dataset/` come from [interviewstreet/hackerrank-orchestrate-december26](https://github.com/interviewstreet/hackerrank-orchestrate-december26) and belong to HackerRank. The MIT [LICENSE](./LICENSE) covers only my files, `code/` and `docs/`; it does not cover the challenge materials. The rest of this README is the original challenge README.
+A tool-using Claude agent that tells a marketing agency where to spend its clients' remaining campaign budgets. For each of 500 requests across 30 client campaigns, it decides which ads to fund, where to run them and how much to spend, using only the evidence available at the request's decision date (`as_of`). It respects each client's budget, spend caps and secondary-metric limit, and cites the record behind every number. An evaluator then grades every decision.
 
-## Are the Campaigns Working?
+I built it for the [HackerRank Orchestrate December 2026](https://github.com/interviewstreet/hackerrank-orchestrate-december26) challenge, "Are the Campaigns Working?".
 
-Build an agent that tells a marketing agency where to spend its clients’ remaining campaign budgets.
+**Results:** all 500 plans pass the rule checker; the evaluator gives 478 pass, 22 weak and 0 fail. On the 37 sample requests the agent matches 36 of the 36 official allocations exactly. A full run on Claude Haiku 5.5 costs about $2.63, including evaluation.
 
-Across 30 client campaigns, decide which ads to fund, where to run them, and how much to spend. Use each client’s goal, the metric they need to protect, and the evidence available at the decision date.
+## How it works
 
-Inspect the copy, image, or video when it could change your recommendation. Use completed A/B comparisons to explain what the evidence supports, or propose a future test when the client needs more evidence.
+- **Tools do the math.** Claude calls ten tools that read the SQLite data, already filtered to the `as_of` cutoff. Every metric is pre-computed and tagged with the ID of its source record.
+- **A checker enforces the rules.** It verifies budget, eligibility, caps, ad limits, the secondary limit and citations, and sends any errors back to Claude to fix.
+- **An evaluator grades every case.** It combines automated checks with an AI judge that was calibrated against the official worked answers first.
 
-Read [`problem_statement.md`](./problem_statement.md) for the complete challenge contract.
+## Where to look
 
----
+| Path | Contents |
+| --- | --- |
+| [`code/`](./code) | The agent, tools, checker and evaluator. [`code/README.md`](./code/README.md) covers setup, the one-command run, how comparisons are used, and reproducibility. |
+| [`code/evaluation/`](./code/evaluation) | Per-case verdicts (`evaluation.md`), the token and cost report (`usage_report.md`), and judge calibration |
+| [`docs/`](./docs) | The design spec, the implementation plan, and a [project write-up](./docs/interview-notes.md) with architecture and sequence diagrams |
+| [`problem_statement.md`](./problem_statement.md) | The original task and output contract |
+| [`dataset/`](./dataset) | The challenge data (synthetic figures) |
 
-## Quick Start
-
-Clone the repository and open it at the root.
-
-```bash
-git clone https://github.com/interviewstreet/hackerrank-orchestrate-december26.git
-cd hackerrank-orchestrate-december26
-```
-
-Start your AI coding tool from the repository root. Follow the per-turn logging format in [`AGENTS.md`](./AGENTS.md).
-
-Build your agent and evaluator in `code/`. Use the Python starter files or another language, and document your setup and run commands in your solution README.
-
-- Read the supplied files in `dataset/` and use the sample requests and worked plans to check your implementation.
-- Generate one campaign plan for each request in `dataset/marketing_requests.csv`. Write the generated file to `output.csv` in the repository root.
-- Run your evaluator on the agent traces for the scored requests and include the results in `code.zip`.
-
-After implementing the Python starter, run it with the command below.
+## Quick start
 
 ```bash
-python3 code/main.py
+cd code && uv sync && cd ..
+echo "ANTHROPIC_API_KEY=sk-ant-..." > .env
+uv run --project code python code/main.py --sample   # 37 sample requests
+uv run --project code python code/main.py            # 500 requests -> output.csv
 ```
 
-The blank template at [`dataset/output.csv`](./dataset/output.csv) shows the required header. Submit the `output.csv` generated at the repository root.
-
----
+Requires Python 3.14+, [uv](https://docs.astral.sh/uv/), and `ffmpeg`. Details are in [`code/README.md`](./code/README.md).
 
 ## Dataset
 
-The supplied performance figures are synthetic. Each request is a separate client decision from the campaign archive. Use `case_id` to find the evidence for that request and `campaign_id` to find the shared brief.
+Each request is a separate client decision. `case_id` finds the evidence for a request, and `campaign_id` finds the shared brief.
 
 | File or folder | Contents |
 | --- | --- |
@@ -64,78 +54,6 @@ The supplied performance figures are synthetic. Each request is a separate clien
 | [`video_segment_metrics.sqlite`](./dataset/video_segment_metrics.sqlite) | Playback and CTA engagement by timestamp range for selected videos |
 | [`output.csv`](./dataset/output.csv) | Blank submission template |
 
-See the [problem statement](problem_statement.md#input) for how to use the request fields and reporting cutoff.
+## License
 
----
-
-## Output
-
-Write `output.csv` with these columns in this exact order.
-
-```text
-case_id,allocations_json,unallocated_budget_usd,decision_metrics_json,creative_recommendations_json,comparisons_json,evidence_refs_json,rationale
-```
-
-Include exactly 500 data rows, one per scored `case_id`. Each plan gives the recommended ad variants, scopes, and amounts, plus the unallocated budget, supporting metrics and citations, and a brief rationale. Include a creative recommendation or A/B comparison where the request calls for one.
-
-Each `_json` column holds a JSON array of objects. Use `[]` for an empty array, `null` for a pending or undefined value, and `0` for a measured zero. Use the [JSON field guide](./dataset/output_json.md) as references.
-
----
-
-## Evaluation
-
-Scoring considers whether each plan uses eligible ads and placements, reconciles to the request budget, and supports the client’s objective and secondary limit. It also considers whether the metrics, creative recommendations, comparison findings or test proposals, citations, and rationale follow from the evidence available by `as_of`.
-
-Build and run an evaluator on your agent’s full scored run. Check how the agent retrieved evidence, reasoned about the available results, and reached its final decision. Include the following files in `code.zip`.
-
-```text
-evaluation/evaluation.md
-evaluation/usage_report.md
-```
----
-
-## Chat Transcript
-
-Keep an append-only `log.txt` beside `AGENTS.md`. Each turn should include `User Prompt`, `Agent Response Summary`, `Actions`, and `Context`. Mark any summaries, omissions, and redactions. Follow the [development transcript format](./AGENTS.md#development-transcript).
-
-Export the coding-agent sessions you used to build the solution into `agent-trace.zip`. Put it alongside `log.txt` at the root of `chat_transcript.zip`. Follow the [trace export instructions](./agent_trace_instructions.md).
-
-```text
-chat_transcript.zip
-├── log.txt
-└── agent-trace.zip
-```
-
----
-
-## Packaging and Submission
-
-| Item | Description |
-| --- | --- |
-| `code.zip` | Runnable agent, evaluator, and tools, plus prompts, dependencies, configuration templates, a solution README, scored agent traces, and both evaluation reports |
-| `output.csv` | Generated campaign plans for the 500 scored requests |
-| `chat_transcript.zip` | Development log and exported coding-agent session traces |
-
-Include setup instructions and commands to reproduce `output.csv` and the evaluator results in your solution README. Explain how your agent uses comparisons, how your evaluator reviews decisions, and any nondeterminism that affects reproducibility.
-
-From the repository root, archive the contents of `code/` so the reports land at `evaluation/evaluation.md` and `evaluation/usage_report.md` inside the ZIP. Follow the [Code ZIP instructions](SUBMISSION.md#code-zip) to exclude local files, and move any earlier `code.zip` aside before packaging.
-
-**macOS and Linux**
-
-```bash
-(cd code && zip -r ../code.zip . -x '__pycache__/*' '*/__pycache__/*' '.venv/*' '*/.venv/*' 'node_modules/*' '*/node_modules/*')
-```
-
-**Windows PowerShell**
-
-```powershell
-Compress-Archive -Path .\code\* -DestinationPath .\code.zip
-```
-
-### Submit with Orchestrate MCP
-
-1. Open the [December challenge](https://www.hackerrank.com/contests/hackerrank-orchestrate-december26/challenges/are-the-campaigns-working), click **Setup MCP**, and follow the instructions for your coding assistant. If prompted, sign in with the HackerRank account you registered with and authorize the connection.
-2. Open this repository in your assistant. When your solution is ready, ask **“Help me prepare my December Orchestrate submission.”** Your assistant can check the live requirements and help prepare `code.zip`, `output.csv`, and `chat_transcript.zip` using [SUBMISSION.md](SUBMISSION.md).
-3. Review the files, then ask **“Upload my prepared files and ask me before final submission.”** Check the file list and any warnings before confirming. After final submission, complete the AI interview before its deadline.
-
-You can also upload directly on the challenge page. See [Step 3 · Submit your work](https://help.hackerrank.com/articles/3728112689-hackerrank-orchestrate?lang=en#step-3-submit-your-work) for both options.
+The MIT [LICENSE](./LICENSE) covers my files: `code/` and `docs/`. The challenge statement and `dataset/` come from [interviewstreet/hackerrank-orchestrate-december26](https://github.com/interviewstreet/hackerrank-orchestrate-december26) and belong to HackerRank.
