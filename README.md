@@ -2,7 +2,7 @@
 
 > **My solution.** This repo is my entry for the HackerRank Orchestrate December 2026 challenge: a tool-using Claude agent that allocates campaign budgets. The solution is in [`code/`](./code); start with [`code/README.md`](./code/README.md) for setup, the one-command run and the approach. The design and the interview write-up are in [`docs/`](./docs).
 >
-> The challenge statement and `dataset/` come from [interviewstreet/hackerrank-orchestrate-december26](https://github.com/interviewstreet/hackerrank-orchestrate-december26) and belong to HackerRank. My code is MIT-licensed; see [LICENSE](./LICENSE). The rest of this README is the original challenge README.
+> The challenge statement and `dataset/` come from [interviewstreet/hackerrank-orchestrate-december26](https://github.com/interviewstreet/hackerrank-orchestrate-december26) and belong to HackerRank. The MIT [LICENSE](./LICENSE) covers only my files, `code/` and `docs/`; it does not cover the challenge materials. The rest of this README is the original challenge README.
 
 ## Are the Campaigns Working?
 
