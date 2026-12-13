@@ -5,7 +5,9 @@ chat_transcript.zip
 code.zip
 /output.csv
 submission-stage/
+agent-trace/
 .venv/
+.cache/
 __pycache__/
 .DS_Store
 CLAUDE.local.md
