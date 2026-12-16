@@ -1,4 +1,4 @@
-# Campaign budget agent
+# Enterprise Agent #1: Marketing budget agent
 
 A tool-using Claude agent that tells a marketing agency where to spend its clients' remaining campaign budgets. For each of 500 requests across 30 client campaigns, it decides which ads to fund, where to run them and how much to spend, using only the evidence available at the request's decision date (`as_of`). It respects each client's budget, spend caps and secondary-metric limit, and cites the record behind every number. An evaluator then grades every decision.
 
